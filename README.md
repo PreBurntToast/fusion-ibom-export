@@ -179,6 +179,12 @@ Interactive PCB BOM collects no data and makes no network connections.
 Everything runs on your computer. See the full
 [privacy policy](PRIVACY.md).
 
+## Maintainers
+
+How releases and Autodesk App Store updates are shipped, and how to hand
+the project over: [MAINTAINING.md](MAINTAINING.md). Code and build
+details: [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## License
 
 MIT

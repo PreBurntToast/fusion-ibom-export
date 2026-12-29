@@ -3,8 +3,9 @@
 # How to release a new version:
 #   1. Bump "version" in PcbIbomExport/PcbIbomExport.manifest (e.g. 1.0.0 -> 1.1.0).
 #   2. Commit and push (or merge) to main.
-# This workflow then builds PcbIbomExport-v<version>.zip and creates a
-# release tagged v<version> with it attached, plus the plain script.
+# This workflow then builds PcbIbomExport-v<version>.zip and the Autodesk
+# App Store package PcbIbomExport-v<version>-appstore.zip, and creates a
+# release tagged v<version> with both attached, plus the plain script.
 #
 # Pushes that don't change the version (README edits, etc.) still run the
 # build as a check, but skip creating a release because one already exists
@@ -33,9 +34,9 @@ jobs:
       - name: Check out the repo
         uses: actions/checkout@v4
 
-      - name: Build the add-in zip
+      - name: Build the add-in zip and the App Store package
         id: build
-        run: python3 .github/scripts/build_release.py --out dist
+        run: python3 .github/scripts/build_release.py --out dist --bundle
 
       - name: Check whether this version is already released
         id: check
@@ -57,6 +58,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: v${{ steps.build.outputs.version }}
           ZIP: ${{ steps.build.outputs.zip }}
+          BUNDLE: ${{ steps.build.outputs.bundle }}
         run: |
           cat > release-notes.md << 'NOTES'
           ### Install
@@ -65,9 +67,11 @@ jobs:
           3. Restart Fusion, open a board in the PCB editor, and find the button in **Utilities → ADD-INS**.
 
           Updating? Run the new installer the same way; it replaces the old version.
+
+          *PcbIbomExport-v${{ steps.build.outputs.version }}-appstore.zip is the package uploaded to the Autodesk App Store, for maintainers. To install, use the zip above.*
           Details and other ways to install: [README](https://github.com/${{ github.repository }}#install-add-in)
           NOTES
-          gh release create "$TAG" "$ZIP" fusion_ibom_export.py \
+          gh release create "$TAG" "$ZIP" "$BUNDLE" fusion_ibom_export.py \
             --target "$GITHUB_SHA" \
             --title "Interactive PCB BOM $TAG" \
             --notes-file release-notes.md \

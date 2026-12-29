@@ -57,8 +57,10 @@ python .github/scripts/build_release.py --out dist --bundle
 
 This adds `dist/PcbIbomExport-v<version>-appstore.zip`, containing
 `PcbIbomExport.bundle/` with a `PackageContents.xml` and the add-in in
-`Contents/`, the same layout as other App Store add-ins. It isn't
-attached to GitHub releases.
+`Contents/`, the same layout as other App Store add-ins. The release
+workflow builds it too and attaches it to every GitHub release. For
+shipping App Store updates and handing the project over, see
+[MAINTAINING.md](MAINTAINING.md).
 
 - **Keep `BUNDLE_UPGRADE_CODE` in `build_release.py` unchanged, forever.**
   Windows installers use it to recognize new versions as upgrades. Each

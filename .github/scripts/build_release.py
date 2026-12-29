@@ -252,6 +252,7 @@ def build_bundle(addin_dir, manifest, version, out_dir, privacy_path):
         z.write(help_path, "Help.txt")
         count += 1
     print(f"bundle:  {zip_path} ({count} files, {os.path.getsize(zip_path):,} bytes)")
+    return zip_path
 
 
 def main():
@@ -323,14 +324,16 @@ def main():
     print(f"version: {version}")
     print(f"built:   {zip_path} ({count} files, {os.path.getsize(zip_path):,} bytes)")
 
+    bundle_path = ""
     if args.bundle:
-        build_bundle(addin_dir, manifest, version, args.out, privacy_path)
+        bundle_path = build_bundle(addin_dir, manifest, version, args.out, privacy_path)
 
     gh_out = os.environ.get("GITHUB_OUTPUT")
     if gh_out:
         with open(gh_out, "a", encoding="utf-8") as f:
             f.write(f"version={version}\n")
             f.write(f"zip={zip_path}\n")
+            f.write(f"bundle={bundle_path}\n")
 
 
 if __name__ == "__main__":
