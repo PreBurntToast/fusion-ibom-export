@@ -1,6 +1,12 @@
 # <img src="assets/logo-120.png" width="48" height="48" alt="" align="top"> Interactive PCB BOM for Fusion
 
-<img width="299" height="157" alt="image" src="https://github.com/user-attachments/assets/9266d9c9-ef51-40ba-a1f3-b851edcb8302" />
+![The BOM in a web browser: click a part in the list and it lights up on the board](assets/screenshots/bom.png)
+
+<p>
+<img src="assets/screenshots/toolbar.png" height="160" alt="The Interactive PCB BOM button in Fusion's PCB editor, Utilities tab, ADD-INS panel">
+&nbsp;
+<img src="assets/screenshots/dialog.png" height="160" alt="The options dialog">
+</p>
 
 A Fusion 360 add-in that turns the PCB you have open into a browser-based,
 clickable bill of materials — for ordering parts and for hand assembly.
