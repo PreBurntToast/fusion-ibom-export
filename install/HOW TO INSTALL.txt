@@ -1,5 +1,5 @@
-PcbIbomExport - Interactive HTML BOM add-in for Autodesk Fusion
-================================================================
+Interactive PCB BOM - add-in for Autodesk Fusion
+================================================
 
 WINDOWS
   1. Make sure you extracted this whole zip (right-click > Extract All).
@@ -17,7 +17,7 @@ MAC
 
 THEN
   Open a board in Fusion's PCB editor, go to the Utilities tab, and click
-  "Interactive HTML BOM" in the ADD-INS panel.
+  "Interactive PCB BOM" in the ADD-INS panel.
   The add-in starts by itself every time you open Fusion.
 
 TO UPDATE

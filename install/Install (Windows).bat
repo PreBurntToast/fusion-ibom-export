@@ -1,9 +1,9 @@
 @echo off
 setlocal EnableExtensions
-title PcbIbomExport installer
+title Interactive PCB BOM installer
 echo.
-echo  PcbIbomExport add-in installer for Autodesk Fusion
-echo  ===================================================
+echo  Interactive PCB BOM - add-in installer for Autodesk Fusion
+echo  ==========================================================
 echo.
 
 rem The add-in folder must sit right next to this installer, which is how
@@ -32,7 +32,7 @@ if errorlevel 8 goto :copyfailed
 echo  Done!
 echo.
 echo  Restart Fusion. The add-in loads by itself: open a board in the PCB
-echo  editor, go to the Utilities tab, and find the "Interactive HTML BOM"
+echo  editor, go to the Utilities tab, and find the "Interactive PCB BOM"
 echo  button in the ADD-INS panel.
 tasklist /FI "IMAGENAME eq Fusion360.exe" 2>nul | find /I "Fusion360.exe" >nul && echo. && echo  Fusion is open right now - quit and reopen it to load this version.
 goto :end

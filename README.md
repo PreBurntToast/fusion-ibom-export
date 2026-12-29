@@ -1,11 +1,17 @@
-# fusion-ibom-export
+# Interactive PCB BOM for Fusion
 
 <img width="299" height="157" alt="image" src="https://github.com/user-attachments/assets/9266d9c9-ef51-40ba-a1f3-b851edcb8302" />
 
-Export the board open in Fusion 360's Electronics workspace to an
-EAGLE-compatible `.brd` file and generate an
-[Interactive HTML BOM](https://github.com/openscopeproject/InteractiveHtmlBom)
-from it, without leaving Fusion.
+A Fusion 360 add-in that turns the PCB you have open into a browser-based,
+clickable bill of materials — for ordering parts and for hand assembly.
+Click a part in the list and it lights up on a picture of the board, and
+vice versa. Handy for DIY builders, kit assembly, or anyone who'd rather
+see where parts go than read reference designators off a spreadsheet.
+
+It's built on [InteractiveHtmlBom](https://github.com/openscopeproject/InteractiveHtmlBom)
+by qu1ck, which does the BOM generation; this project connects it to
+Fusion. (This repo is `fusion-ibom-export`; the add-in is called
+**Interactive PCB BOM**.)
 
 ## Two ways to use this
 
@@ -117,9 +123,9 @@ Add-ins → Add-Ins tab**, select PcbIbomExport, click **Stop**, then
 ## Usage (add-in)
 
 1. Open your PCB in the Board Layout editor.
-2. Go to the **Utilities** tab. The **Interactive HTML BOM** button is in
+2. Go to the **Utilities** tab. The **Interactive PCB BOM** button is in
    the **ADD-INS** panel, next to Fusion's Scripts and Add-Ins button.
-3. Click **Interactive HTML BOM**.
+3. Click **Interactive PCB BOM**.
 4. Check whichever options you want in the dialog, then click OK.
 5. Choose a folder when prompted; find `<board-name>.html` there.
 

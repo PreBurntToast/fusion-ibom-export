@@ -11,8 +11,8 @@ BASE="$HOME/Library/Application Support/Autodesk"
 finish() { echo; read -r -p "Press Return to close this window..." _; exit "$1"; }
 
 echo
-echo "PcbIbomExport add-in installer for Autodesk Fusion"
-echo "==================================================="
+echo "Interactive PCB BOM - add-in installer for Autodesk Fusion"
+echo "=========================================================="
 echo
 
 if [ ! -f "$SRC/PcbIbomExport.py" ]; then
@@ -59,5 +59,5 @@ echo "Done!"
 echo
 echo "Restart Fusion (quit and reopen it if it's open). The add-in loads by"
 echo "itself: open a board in the PCB editor, go to the Utilities tab, and"
-echo "find the \"Interactive HTML BOM\" button in the ADD-INS panel."
+echo "find the \"Interactive PCB BOM\" button in the ADD-INS panel."
 finish 0

@@ -69,6 +69,6 @@ jobs:
           NOTES
           gh release create "$TAG" "$ZIP" fusion_ibom_export.py \
             --target "$GITHUB_SHA" \
-            --title "PcbIbomExport $TAG" \
+            --title "Interactive PCB BOM $TAG" \
             --notes-file release-notes.md \
             --generate-notes

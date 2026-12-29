@@ -1,8 +1,8 @@
-# PcbIbomExport (Add-In)
+# Interactive PCB BOM (add-in)
 
 This is the toolbar-button version of the export script one level up in
 this repo. Instead of running a script manually each time, this adds a
-permanent **"Interactive HTML BOM"** button to the **Utilities** tab of
+permanent **"Interactive PCB BOM"** button to the **Utilities** tab of
 Fusion's PCB (Board Layout) editor, in the **ADD-INS** panel.
 
 **No Python or pip install needed.** A copy of InteractiveHtmlBom ships
@@ -43,9 +43,9 @@ PcbIbomExport/
 ## Usage
 
 1. Open your PCB in the Board Layout editor.
-2. Go to the **Utilities** tab. The **Interactive HTML BOM** button is in
+2. Go to the **Utilities** tab. The **Interactive PCB BOM** button is in
    the **ADD-INS** panel, next to Fusion's Scripts and Add-Ins button.
-3. Click **Interactive HTML BOM**.
+3. Click **Interactive PCB BOM**.
 4. Check whichever options you want in the dialog that appears, then
    click OK.
 5. Choose a folder when prompted; find `<board-name>.html` there.

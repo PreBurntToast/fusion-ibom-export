@@ -3,7 +3,7 @@ PcbIbomExport -- Fusion 360 Add-In
 ===================================
 
 WHAT THIS DOES, IN PLAIN TERMS:
-This add-in puts a button called "Interactive HTML BOM" in the ADD-INS
+This add-in puts a button called "Interactive PCB BOM" in the ADD-INS
 panel of the Utilities tab in Fusion's PCB (Board Layout) editor. Click the button, and
 it will:
   1. Show a small dialog with checkboxes for a few commonly wanted BOM
@@ -135,8 +135,8 @@ _placement = None   # Will become a 2-item tuple: (panel, our_tab_or_None)
 # shown to the user -- think of it like a part number) plus a human-
 # readable name and tooltip (what the user actually sees).
 CMD_ID = 'pcbIbomExportCmd'
-CMD_NAME = 'Interactive HTML BOM'
-CMD_TOOLTIP = 'Export the open PCB and run InteractiveHtmlBom on it'
+CMD_NAME = 'Interactive PCB BOM'
+CMD_TOOLTIP = 'Make a clickable, browser-based BOM of the open board, for ordering and assembly'
 
 # --- Extra, always-on customization for this add-in ---
 # Clicking the button now shows a small dialog with checkboxes for the

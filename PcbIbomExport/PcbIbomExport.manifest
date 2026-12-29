@@ -4,7 +4,7 @@
     "id": "5796876c-2c71-467a-b018-f721aff4982f",
     "author": "PreBurntToast",
     "description": {
-        "": "Export the open PCB to EAGLE format and generate an Interactive HTML BOM"
+        "": "Interactive PCB BOM: a clickable, browser-based bill of materials of the open board, for ordering parts and hand assembly"
     },
     "version": "1.3.0",
     "runOnStartup": true,

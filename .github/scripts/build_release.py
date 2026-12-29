@@ -67,7 +67,10 @@ INSTALL_FILES = [
 # installing a new version replaces the old one. Each version gets its own
 # PRODUCT_CODE, derived from the version number so rebuilding the same
 # version always gives the same code.
+# Folder/namespace name (no spaces) vs. the name shown to users, like
+# UltraLibrarian's package: folder "UltraLibrarianSymDownloader", name "Ultra Librarian".
 BUNDLE_NAME = "PcbIbomExport"
+DISPLAY_NAME = "Interactive PCB BOM"
 BUNDLE_UPGRADE_CODE = "{09CE4283-75FB-411D-8A53-42D87C876037}"
 BUNDLE_PRODUCT_CODE_NAMESPACE = uuid.UUID("c4027391-1c87-496d-8bca-a12bcfba4e1a")
 BUNDLE_URL = "https://github.com/PreBurntToast/fusion-ibom-export"
@@ -76,7 +79,7 @@ PACKAGE_CONTENTS = '''<?xml version="1.0" encoding="utf-8"?>
 <ApplicationPackage SchemaVersion="1.0"
 	ProductType="Application"
 	AutodeskProduct="Fusion360"
-	Name="{name}"
+	Name="{display_name}"
 	Description="{description}"
 	AppVersion="{version}"
 	Author="{author}"
@@ -94,7 +97,7 @@ PACKAGE_CONTENTS = '''<?xml version="1.0" encoding="utf-8"?>
 
 	<Components>
 		<RuntimeRequirements OS="win64|mac" Platform="Fusion360" SeriesMin="" />
-		<ComponentEntry AppName="{name}" Version="{version}" ModuleName="./Contents/{addin}.manifest" AppDescription="{description}" />
+		<ComponentEntry AppName="{display_name}" Version="{version}" ModuleName="./Contents/{addin}.manifest" AppDescription="{description}" />
 	</Components>
 
 </ApplicationPackage>
@@ -140,6 +143,7 @@ def build_bundle(addin_dir, manifest, version, out_dir):
     product_code = "{" + str(uuid.uuid5(BUNDLE_PRODUCT_CODE_NAMESPACE, version)).upper() + "}"
     package_contents = PACKAGE_CONTENTS.format(
         name=BUNDLE_NAME,
+        display_name=DISPLAY_NAME,
         description=xml_escape(manifest.get("description", {}).get("", "")),
         version=version,
         author=xml_escape(manifest.get("author", "")),
