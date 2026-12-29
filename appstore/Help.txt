@@ -1,0 +1,48 @@
+Interactive PCB BOM - Help
+==========================
+
+Interactive PCB BOM turns the PCB you have open in Autodesk Fusion into a
+clickable, browser-based bill of materials, for ordering parts and for
+hand assembly. Click a part in the list and it lights up on a picture of
+the board, and vice versa.
+
+REQUIREMENTS
+  Autodesk Fusion with the Electronics workspace, on Windows.
+  Nothing else to install: InteractiveHtmlBom is included.
+
+HOW TO USE
+  1. Open your board in Fusion's PCB editor.
+  2. Go to the Utilities tab. In the ADD-INS panel, click
+     "Interactive PCB BOM".
+  3. Choose options (all optional):
+       Include copper tracks  - draws the copper traces on the board view
+       Include nets           - adds net names
+       Dark mode              - dark color scheme
+       Extra fields           - extra BOM columns from your parts'
+                                attributes, comma-separated (e.g. MPN,Supplier)
+  4. Click OK and choose a folder.
+  5. Open <board name>.html from that folder in any web browser.
+
+TIPS
+  - Tracks and nets are hidden by default in the BOM page. Click the gear
+    (settings) icon in the page to show them.
+  - The BOM is a single self-contained HTML file: send it to whoever is
+    assembling the board, no software needed to view it.
+
+PRIVACY
+  The add-in collects no data and makes no network connections. The full
+  privacy policy is included with the add-in (PRIVACY.txt) and online:
+  https://github.com/PreBurntToast/fusion-ibom-export/blob/main/PRIVACY.md
+
+UNINSTALLING
+  Windows Settings > Apps > Installed apps, select Interactive PCB BOM,
+  then Uninstall. Restart Fusion.
+
+SUPPORT
+  Email: tittles.pewter-1f@icloud.com
+  Issues: https://github.com/PreBurntToast/fusion-ibom-export/issues
+
+CREDITS
+  BOM generation by InteractiveHtmlBom (https://github.com/openscopeproject/InteractiveHtmlBom),
+  by qu1ck, MIT license. Interactive PCB BOM is open source:
+  https://github.com/PreBurntToast/fusion-ibom-export

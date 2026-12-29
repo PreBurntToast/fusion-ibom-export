@@ -28,7 +28,7 @@ What it does:
 
 With --bundle, it also builds dist/PcbIbomExport-v<version>-appstore.zip:
 the add-in laid out as an Autodesk App Store ".bundle" (PackageContents.xml
-plus a Contents/ folder), in the same format as App Store add-ins such as
+plus a Contents/ folder) with appstore/Help.txt beside it, in the same format as App Store add-ins such as
 SnapEDA and UltraLibrarian. This is for App Store submissions only; it is
 not attached to GitHub releases.
 
@@ -184,6 +184,13 @@ def build_bundle(addin_dir, manifest, version, out_dir, privacy_path):
             z.write(full, f"{root}/Contents/{rel}")
             count += 1
         z.writestr(f"{root}/Contents/PRIVACY.txt", privacy_text(privacy_path))
+        count += 1
+        # The App Store's upload form asks for a help file (txt, doc, html
+        # or pdf) in the zip alongside the app, from appstore/Help.txt.
+        help_path = os.path.join(os.path.dirname(addin_dir), "appstore", "Help.txt")
+        if not os.path.isfile(help_path):
+            fail("appstore/Help.txt is missing -- the App Store upload needs a help file")
+        z.write(help_path, "Help.txt")
         count += 1
     print(f"bundle:  {zip_path} ({count} files, {os.path.getsize(zip_path):,} bytes)")
 

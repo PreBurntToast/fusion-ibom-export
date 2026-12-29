@@ -3,3 +3,4 @@
 *.bat      text eol=crlf
 *.command  text eol=lf
 install/*.txt  text eol=crlf
+appstore/*.txt  text eol=crlf
