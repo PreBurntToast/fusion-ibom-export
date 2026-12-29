@@ -14,24 +14,20 @@ If you'd rather run a single file you can read top to bottom, use
 [`fusion_ibom_export.py`](../fusion_ibom_export.py) instead — but that one
 does need Python and InteractiveHtmlBom installed yourself.
 
-## Why this needs an add-in, not just a script
-
-Fusion's Electronics/PCB editor is Autodesk EAGLE running inside Fusion,
-with its own legacy toolbar system. Getting a button to actually render
-there (as opposed to silently existing but never showing up — which is
-what happens if you get any of the steps below wrong) took a lot of
-trial and error. The two things that matter most:
-
 ## Install
 
-The easiest way: download `PcbIbomExport-vX.Y.Z.zip` from the
+Download `PcbIbomExport-vX.Y.Z.zip` from the
 [latest release](https://github.com/PreBurntToast/fusion-ibom-export/releases/latest),
-unzip it somewhere permanent, and add the resulting `PcbIbomExport` folder
-from Fusion's **Add-Ins** tab (step 2 below). The details that matter:
+extract it, double-click the installer for your computer
+(`Install (Windows).bat` or `Install (Mac).command`), and restart Fusion.
+The installer puts the add-in in Fusion's own add-ins folder, where it
+starts automatically every time. The zip's `HOW TO INSTALL.txt` and the
+[main README](../README.md#install-add-in) cover security prompts,
+updating, and installing without the installer.
 
-**1. Folder and file names must match exactly.** Fusion requires the
-containing folder, the main `.py` file, and the `.manifest` file to all
-share the same base name:
+Whichever way you install, keep this folder whole. Fusion only recognizes
+it if the folder, `PcbIbomExport.py` and `PcbIbomExport.manifest` share
+the same name, and the add-in can't make BOMs without `lib/`:
 
 ```
 PcbIbomExport/
@@ -39,29 +35,10 @@ PcbIbomExport/
   PcbIbomExport.manifest
   Resources/
     PcbIbomExport/
-      16x16.png
-      32x32.png
-      64x64.png
+      16x16.png, 32x32.png, 64x64.png
   lib/
     InteractiveHtmlBom/      <- bundled copy, don't remove
 ```
-
-If you rename anything, rename all three consistently, or Fusion's
-Add-Ins browser won't recognize the folder as a valid add-in at all.
-Keep the `lib/` folder with the rest — the add-in can't make BOMs
-without it.
-
-**2. Add it from the Add-Ins tab, not the Scripts tab.** In *Scripts and
-Add-ins*, make sure you're on the **Add-Ins** tab before clicking the
-green `+`. If you accidentally add it while the Scripts tab is active,
-Fusion files it as a one-shot script instead — it'll still technically
-run, but its UI won't reliably persist, and you won't get a "Run on
-Startup" option.
-
-**3. Reload with a full Fusion restart while developing.** Fusion caches
-an add-in's Python module in memory. Clicking Stop then Run again in the
-same session doesn't reliably pick up code changes — fully quit and
-reopen Fusion first if something isn't behaving as expected after an edit.
 
 ## Usage
 

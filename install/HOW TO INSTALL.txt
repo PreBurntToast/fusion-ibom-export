@@ -1,0 +1,36 @@
+PcbIbomExport - Interactive HTML BOM add-in for Autodesk Fusion
+================================================================
+
+WINDOWS
+  1. Make sure you extracted this whole zip (right-click > Extract All).
+  2. Double-click "Install (Windows).bat".
+     If Windows shows "Windows protected your PC", click "More info",
+     then "Run anyway".
+  3. Restart Fusion.
+
+MAC
+  1. Double-click "Install (Mac).command".
+     The first time, macOS may block it because it was downloaded. Open
+     System Settings > Privacy & Security, scroll down, and click
+     "Open Anyway" next to the message about the installer.
+  2. Restart Fusion.
+
+THEN
+  Open a board in Fusion's PCB editor and click the "BOM Export" tab.
+  The add-in starts by itself every time you open Fusion.
+
+TO UPDATE
+  Download the newer release and run its installer the same way. It
+  replaces the old version.
+
+PREFER NOT TO RUN AN INSTALLER?
+  Copy the "PcbIbomExport" folder into Fusion's AddIns folder yourself,
+  then restart Fusion:
+    Windows: %APPDATA%\Autodesk\Autodesk Fusion 360\API\AddIns
+             (paste that into File Explorer's address bar)
+    Mac:     ~/Library/Application Support/Autodesk/Autodesk Fusion 360/API/AddIns
+             (in Finder: Go > Go to Folder..., paste it)
+  If your Fusion uses "Autodesk Fusion" without the "360", use that
+  folder instead.
+
+More help: https://github.com/PreBurntToast/fusion-ibom-export

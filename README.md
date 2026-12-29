@@ -76,48 +76,43 @@ PCB straight to EAGLE 9.6.2 `.brd` format. InteractiveHtmlBom already parses
 
 ## Install (add-in)
 
-Fusion is strict about add-in folder structure, more so than for scripts.
-Get these details right or the Add-Ins browser won't recognize the
-folder at all:
-
 1. Download `PcbIbomExport-vX.Y.Z.zip` from the
    [latest release](https://github.com/PreBurntToast/fusion-ibom-export/releases/latest)
-   and unzip it somewhere permanent (Fusion loads the add-in from wherever
-   you put it, so don't leave it in Downloads). You'll get a ready-to-use
-   `PcbIbomExport/` folder. (Or `git clone` the repo and use its
-   `PcbIbomExport/` folder.)
-2. The folder name, the main `.py` file, and the `.manifest` file must
-   all share the same base name — this repo already ships them correctly
-   matched:
-   ```
-   PcbIbomExport/
-     PcbIbomExport.py
-     PcbIbomExport.manifest
-     Resources/
-       PcbIbomExport/
-         16x16.png, 32x32.png, 64x64.png
-     lib/
-       InteractiveHtmlBom/      <- bundled copy, keep it with the rest
-   ```
-   If you rename anything, rename all three consistently, and copy the
-   whole folder including `lib/`.
-3. In Fusion: **Utilities tab → Scripts and Add-ins → Add-Ins tab**
-   (not the Scripts tab — this matters, see note below) **→ +** (green
-   plus) → select the `PcbIbomExport` folder.
-4. Select it in the list and click **Run**. Check **Run on Startup** if
-   you want it to load automatically every time you open Fusion.
+   and extract it (Windows: right-click → **Extract All…**).
+2. Run the installer for your computer:
+   - **Windows:** double-click `Install (Windows).bat`. If Windows shows
+     "Windows protected your PC", click **More info → Run anyway**.
+   - **Mac:** double-click `Install (Mac).command`. The first time, macOS
+     may block it because it was downloaded: open **System Settings →
+     Privacy & Security**, scroll down, and click **Open Anyway**.
+3. Restart Fusion.
 
-**Why the Add-Ins tab specifically matters:** if you add this folder
-while the Scripts tab is active instead, Fusion files it as a one-shot
-script rather than a persistent add-in. It'll still technically run, but
-the toolbar button won't reliably survive, and you won't get a "Run on
-Startup" option. If that happens, remove it from the Scripts list (select
-it, click `-`) and re-add it from the Add-Ins tab instead.
+That's it. The installer copies the add-in into Fusion's own add-ins
+folder, where Fusion finds it and starts it automatically every time —
+no **+** button, no "Run on Startup" checkbox. **To update**, run a newer
+release's installer the same way; it replaces the old version.
 
-**While developing/testing:** Fusion caches an add-in's Python module in
-memory. Clicking Stop then Run again in the same session doesn't always
-pick up code changes — fully quit and reopen Fusion if something seems
-stale after an edit.
+**Installed an older version with the + button?** Remove that entry
+first so Fusion doesn't load two copies: **Utilities → Scripts and
+Add-ins → Add-Ins tab**, select PcbIbomExport, click **Stop**, then
+**−**. Then run the installer.
+
+### Other ways to install
+
+- **Copy it in yourself:** put the `PcbIbomExport` folder from the zip
+  into Fusion's add-ins folder, then restart Fusion.
+  - Windows: `%APPDATA%\Autodesk\Autodesk Fusion 360\API\AddIns` (paste
+    into File Explorer's address bar)
+  - Mac: `~/Library/Application Support/Autodesk/Autodesk Fusion 360/API/AddIns`
+    (Finder → **Go → Go to Folder…**, paste)
+  - If you have an `Autodesk Fusion` folder without the "360", use that
+    one instead.
+- **Keep it anywhere, with the + button:** for example if you've changed
+  Fusion's add-in location in Preferences. In **Utilities → Scripts and
+  Add-ins**, switch to the **Add-Ins** tab (not Scripts — an add-in added
+  from the Scripts tab won't keep its button), click **+**, select the
+  `PcbIbomExport` folder, then **Run**. Keep the whole folder together,
+  including `lib/`.
 
 ## Usage (add-in)
 
@@ -158,20 +153,6 @@ You still can — InteractiveHtmlBom already supports Eagle/Fusion360 `.brd`
 files natively. This just automates the manual **File → Export → EAGLE →
 Board (.brd)** step in Fusion so you don't have to do it by hand every time
 you want an updated BOM.
-
-## Releasing a new version (maintainers)
-
-Releases are automatic. Bump `"version"` in
-`PcbIbomExport/PcbIbomExport.manifest` (e.g. `1.0.0` → `1.1.0`) and push to
-`main`. The [release workflow](.github/workflows/release.yml) builds
-`PcbIbomExport-v<version>.zip`, checks that everything the add-in needs is
-in it, and publishes a GitHub release with the zip and the plain script
-attached. Pushes that don't change the version just run the build as a
-check. To test a build locally first:
-
-```
-python .github/scripts/build_release.py --out dist
-```
 
 ## License
 

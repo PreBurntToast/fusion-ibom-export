@@ -5,7 +5,8 @@
     "description": {
         "": "Export the open PCB to EAGLE format and generate an Interactive HTML BOM"
     },
-    "version": "1.0.0",
+    "version": "1.1.0",
+    "runOnStartup": true,
     "supportedOS": "windows|mac",
     "editEnabled": true
 }

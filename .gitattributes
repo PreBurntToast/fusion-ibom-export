@@ -1,0 +1,5 @@
+# Keep the installers' line endings correct no matter who commits them:
+# Windows batch files need CRLF, macOS shell scripts need LF.
+*.bat      text eol=crlf
+*.command  text eol=lf
+install/*.txt  text eol=crlf

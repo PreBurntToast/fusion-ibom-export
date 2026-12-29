@@ -58,7 +58,17 @@ jobs:
           TAG: v${{ steps.build.outputs.version }}
           ZIP: ${{ steps.build.outputs.zip }}
         run: |
+          cat > release-notes.md << 'NOTES'
+          ### Install
+          1. Download **PcbIbomExport-v${{ steps.build.outputs.version }}.zip** below and extract it.
+          2. Double-click **Install (Windows).bat** or **Install (Mac).command**.
+          3. Restart Fusion, open a board in the PCB editor, and use the **BOM Export** tab.
+
+          Updating? Run the new installer the same way; it replaces the old version.
+          Details and other ways to install: [README](https://github.com/${{ github.repository }}#install-add-in)
+          NOTES
           gh release create "$TAG" "$ZIP" fusion_ibom_export.py \
             --target "$GITHUB_SHA" \
             --title "PcbIbomExport $TAG" \
+            --notes-file release-notes.md \
             --generate-notes

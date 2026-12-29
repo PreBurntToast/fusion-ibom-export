@@ -18,6 +18,9 @@ What it does:
      leaving out Python cache files and OS clutter. The zip keeps the
      PcbIbomExport/ folder at its top level, so unzipping it gives users
      a folder Fusion recognizes as-is.
+  4. Adds the installers and install guide from install/ at the top level
+     of the zip, next to the PcbIbomExport/ folder, with the Mac installer
+     marked as runnable.
 
 When run inside GitHub Actions, it also hands the version number to the
 next workflow steps through the GITHUB_OUTPUT file.
@@ -43,6 +46,13 @@ REQUIRED = [
     "lib/InteractiveHtmlBom/generate_interactive_bom.py",
     "lib/InteractiveHtmlBom/ecad/fusion_eagle.py",
     "lib/InteractiveHtmlBom-LICENSE.txt",
+]
+
+# Installers and guide that go at the top level of the zip, from install/.
+INSTALL_FILES = [
+    "Install (Windows).bat",
+    "Install (Mac).command",
+    "HOW TO INSTALL.txt",
 ]
 
 # Never ship these.
@@ -81,8 +91,11 @@ def main():
 
     # 2. Required files, and the add-in's own code must at least compile.
     missing = [p for p in REQUIRED if not os.path.isfile(os.path.join(addin_dir, p))]
+    install_dir = os.path.join(args.repo, "install")
+    missing += [f"../install/{n}" for n in INSTALL_FILES
+                if not os.path.isfile(os.path.join(install_dir, n))]
     if missing:
-        fail("missing from the add-in folder:\n  " + "\n  ".join(missing))
+        fail("missing files (paths relative to the add-in folder):\n  " + "\n  ".join(missing))
     addin_py = os.path.join(addin_dir, f"{ADDIN}.py")
     try:
         # compile() only checks the code; it doesn't run it or write any
@@ -106,6 +119,16 @@ def main():
                 arc = os.path.join(ADDIN, os.path.relpath(full, addin_dir))
                 z.write(full, arc.replace(os.sep, "/"))
                 count += 1
+        for name in INSTALL_FILES:
+            info = zipfile.ZipInfo.from_file(os.path.join(install_dir, name), name)
+            info.compress_type = zipfile.ZIP_DEFLATED
+            # Unix permissions live in the top 16 bits. 0o755 makes the Mac
+            # installer double-clickable after unzipping; the rest get 0o644.
+            mode = 0o755 if name.endswith(".command") else 0o644
+            info.external_attr = (0o100000 | mode) << 16
+            with open(os.path.join(install_dir, name), "rb") as f:
+                z.writestr(info, f.read())
+            count += 1
 
     print(f"version: {version}")
     print(f"built:   {zip_path} ({count} files, {os.path.getsize(zip_path):,} bytes)")
