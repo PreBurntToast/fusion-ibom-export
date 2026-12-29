@@ -361,12 +361,18 @@ INPUT_INCLUDE_NETS = 'includeNets'
 INPUT_DARK_MODE = 'darkMode'
 INPUT_EXTRA_FIELDS = 'extraFields'
 INPUT_PRIVACY_NOTE = 'privacyNote'
+INPUT_PRIVACY_BUTTON = 'privacyButton'
 
 # Autodesk's App Store requires the privacy policy to be linked from inside
 # the add-in, and its full text to ship inside the add-in too. The release
 # build copies PRIVACY.md into this folder as PRIVACY.txt. The options
-# dialog ends with a line linking to both: the online version, and the
-# included copy (opens in Notepad or your text editor, works offline).
+# dialog ends with a link to the online version, and a button that opens
+# the included copy (in Notepad or your text editor; works offline).
+#
+# Why a button rather than a second link: Fusion's dialogs don't pass
+# "file:" links to Windows -- clicking one made Fusion load the file's
+# text into the dialog line itself. So the add-in opens the file itself
+# (see PrivacyButtonHandler below).
 PRIVACY_URL = 'https://github.com/PreBurntToast/fusion-ibom-export/blob/main/PRIVACY.md'
 PRIVACY_FILE = 'PRIVACY.txt'
 
@@ -438,6 +444,32 @@ class RunExportHandler(adsk.core.CustomEventHandler):
                 _ui.messageBox(f'Failed:\n{_error_text()}')
 
 
+def _local_privacy_path():
+    """Full path to the privacy policy copy shipped next to this file."""
+    return os.path.join(os.path.dirname(os.path.abspath(__file__)), PRIVACY_FILE)
+
+
+class PrivacyButtonHandler(adsk.core.InputChangedEventHandler):
+    """Opens the included PRIVACY.txt in the computer's default text editor
+    when the "View included privacy policy" button is clicked."""
+    def notify(self, args):
+        try:
+            if args.input.id != INPUT_PRIVACY_BUTTON:
+                return
+            path = _local_privacy_path()
+            if os.name == 'nt':
+                # Windows' own "open this file with its default program".
+                os.startfile(path)
+            else:
+                # macOS equivalent. subprocess is imported here, not at the
+                # top of the file -- see section 1.
+                import subprocess
+                subprocess.Popen(['open', path])
+        except Exception:
+            if _ui:
+                _ui.messageBox(f'Failed:\n{_error_text()}')
+
+
 class CommandCreatedHandler(adsk.core.CommandCreatedEventHandler):
     def notify(self, args):
         try:
@@ -464,17 +496,27 @@ class CommandCreatedHandler(adsk.core.CommandCreatedEventHandler):
             )
             # addTextBoxCommandInput(id, label, text, rows, readOnly) -- a
             # read-only line of text. Fusion displays simple HTML in it, so
-            # the links open in your web browser / text editor. The
-            # "included copy" link is only shown if PRIVACY.txt is actually
-            # there (it's added by the release build, so a plain git clone
-            # won't have it). pathlib is imported here, not at the top of
-            # the file, for the startup-time reason explained in section 1.
-            import pathlib
-            local_policy = pathlib.Path(__file__).resolve().parent / PRIVACY_FILE
-            note = f'Collects no data. <a href="{PRIVACY_URL}">Privacy policy</a>'
-            if local_policy.is_file():
-                note += f' (<a href="{local_policy.as_uri()}">included copy</a>)'
-            inputs.addTextBoxCommandInput(INPUT_PRIVACY_NOTE, '', note, 1, True)
+            # the link opens the online policy in your web browser.
+            inputs.addTextBoxCommandInput(
+                INPUT_PRIVACY_NOTE, '',
+                f'Collects no data. <a href="{PRIVACY_URL}">Privacy policy</a>',
+                1, True
+            )
+            # addBoolValueInput with isCheckbox=False makes a push button
+            # instead of a checkbox. It's only shown if PRIVACY.txt is
+            # actually there: the release build adds it, so a plain git
+            # clone won't have it.
+            if os.path.isfile(_local_privacy_path()):
+                inputs.addBoolValueInput(
+                    INPUT_PRIVACY_BUTTON, 'View included privacy policy',
+                    False, '', False
+                )
+                # inputChanged fires whenever anything in the dialog
+                # changes, including a button click; the handler only acts
+                # on clicks of this button.
+                on_input = PrivacyButtonHandler()
+                cmd.inputChanged.add(on_input)
+                _handlers.append(on_input)
 
             on_execute = CommandExecutedHandler()
             cmd.execute.add(on_execute)
