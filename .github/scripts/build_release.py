@@ -74,6 +74,11 @@ DISPLAY_NAME = "Interactive PCB BOM"
 BUNDLE_UPGRADE_CODE = "{09CE4283-75FB-411D-8A53-42D87C876037}"
 BUNDLE_PRODUCT_CODE_NAMESPACE = uuid.UUID("c4027391-1c87-496d-8bca-a12bcfba4e1a")
 BUNDLE_URL = "https://github.com/PreBurntToast/fusion-ibom-export"
+# Platforms declared in the App Store package. Windows only for now:
+# macOS is still being tested (see issue #3). Once it's confirmed, change
+# this to "win64|mac". (The add-in's own manifest already allows macOS,
+# so GitHub users on a Mac can run it in the meantime.)
+BUNDLE_OS = "win64"
 
 PACKAGE_CONTENTS = '''<?xml version="1.0" encoding="utf-8"?>
 <ApplicationPackage SchemaVersion="1.0"
@@ -93,10 +98,10 @@ PACKAGE_CONTENTS = '''<?xml version="1.0" encoding="utf-8"?>
 		Url="{url}"
 		Email="" />
 
-	<RuntimeRequirements OS="win64|mac" Platform="Fusion360" SeriesMin="" />
+	<RuntimeRequirements OS="{os}" Platform="Fusion360" SeriesMin="" />
 
 	<Components>
-		<RuntimeRequirements OS="win64|mac" Platform="Fusion360" SeriesMin="" />
+		<RuntimeRequirements OS="{os}" Platform="Fusion360" SeriesMin="" />
 		<ComponentEntry AppName="{display_name}" Version="{version}" ModuleName="./Contents/{addin}.manifest" AppDescription="{description}" />
 	</Components>
 
@@ -151,6 +156,7 @@ def build_bundle(addin_dir, manifest, version, out_dir):
         product_code=product_code,
         upgrade_code=BUNDLE_UPGRADE_CODE,
         addin=ADDIN,
+        os=BUNDLE_OS,
     )
     root = f"{BUNDLE_NAME}.bundle"
     zip_path = os.path.join(out_dir, f"{ADDIN}-v{version}-appstore.zip")

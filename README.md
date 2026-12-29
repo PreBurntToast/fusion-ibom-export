@@ -160,6 +160,19 @@ files natively. This just automates the manual **File → Export → EAGLE →
 Board (.brd)** step in Fusion so you don't have to do it by hand every time
 you want an updated BOM.
 
+## Platforms
+
+Tested on **Windows**. **macOS is in testing**: the add-in and its Mac
+installer should work, but haven't been confirmed on a real Mac yet. If
+you try it there, please report back in
+[issue #3](https://github.com/PreBurntToast/fusion-ibom-export/issues/3).
+
+## Privacy
+
+Interactive PCB BOM collects no data and makes no network connections.
+Everything runs on your computer. See the full
+[privacy policy](PRIVACY.md).
+
 ## License
 
 MIT
