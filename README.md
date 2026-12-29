@@ -9,15 +9,21 @@ from it, without leaving Fusion.
 
 ## Two ways to use this
 
-| | [`fusion_ibom_export.py`](fusion_ibom_export.py) | [`PcbIbomExport/`](PcbIbomExport/) |
-|---|---|---|
-| Type | Plain script | Add-in with a toolbar button |
-| Setup | Copy one file in | Folder/file naming rules apply — see below |
-| Run | From *Scripts and Add-ins → Scripts*, each time | Click a permanent button in a "BOM Export" tab |
-| Best for | Zero-fuss, works everywhere | One-click convenience, don't mind a fussier one-time install |
+**Use the add-in** unless you have a specific reason not to. It puts a
+permanent button in Fusion's PCB editor, and it doesn't need Python or
+anything else installed. Download it from the
+[latest release](https://github.com/PreBurntToast/fusion-ibom-export/releases/latest),
+then follow [Install (add-in)](#install-add-in) below.
 
-Both do the exact same export + BOM generation underneath. Pick whichever
-fits how you work.
+| | [`PcbIbomExport/`](PcbIbomExport/) add-in — **recommended** | [`fusion_ibom_export.py`](fusion_ibom_export.py) script |
+|---|---|---|
+| Type | Add-in with a toolbar button | Plain script |
+| Setup | Add one folder — no Python or pip needed, InteractiveHtmlBom is bundled | Copy one file in, plus install Python and InteractiveHtmlBom yourself |
+| Run | Click a permanent button in a "BOM Export" tab | From *Scripts and Add-ins → Scripts*, each time |
+| Options | Checkboxes in a dialog | Edit a list in the file |
+| Best for | Most people — one click, nothing else to install | People who already have Python, or want one short file they can read |
+
+Both do the same export + BOM generation underneath.
 
 ## What this does
 
@@ -31,7 +37,11 @@ PCB straight to EAGLE 9.6.2 `.brd` format. InteractiveHtmlBom already parses
 - Fusion 360 with the Electronics workspace. Fusion's Electronics API is
   currently in **preview** — see
   [Autodesk's docs](https://help.autodesk.com/cloudhelp/ENU/Fusion-360-API/files/ElectronicsIntro.htm).
-- [InteractiveHtmlBom](https://github.com/openscopeproject/InteractiveHtmlBom)
+- **Add-in:** nothing else. It ships with its own copy of
+  InteractiveHtmlBom and runs in Fusion's built-in Python. (Thanks to
+  [Bavo](https://github.com/PreBurntToast/fusion-ibom-export/issues/3)
+  for the idea.)
+- **Script only:** [InteractiveHtmlBom](https://github.com/openscopeproject/InteractiveHtmlBom)
   installed for a **standalone Python on your system PATH** — not
   Fusion's own bundled Python. Fusion embeds Python inside its own
   process rather than launching a separate `python.exe`, so there's
@@ -46,8 +56,8 @@ PCB straight to EAGLE 9.6.2 `.brd` format. InteractiveHtmlBom already parses
   python3 -m pip install InteractiveHtmlBom wxpython jsonschema
   ```
 
-  Both the script and the add-in will tell you this exact command if
-  they can't find InteractiveHtmlBom. (Thanks to
+  The script will tell you this exact command if it can't find
+  InteractiveHtmlBom. (Thanks to
   [Funkenjaeger](https://github.com/Funkenjaeger) for catching and
   diagnosing this.)
 
@@ -70,8 +80,12 @@ Fusion is strict about add-in folder structure, more so than for scripts.
 Get these details right or the Add-Ins browser won't recognize the
 folder at all:
 
-1. `git clone` this repo (or download it), then locate the
-   `PcbIbomExport/` folder inside it.
+1. Download `PcbIbomExport-vX.Y.Z.zip` from the
+   [latest release](https://github.com/PreBurntToast/fusion-ibom-export/releases/latest)
+   and unzip it somewhere permanent (Fusion loads the add-in from wherever
+   you put it, so don't leave it in Downloads). You'll get a ready-to-use
+   `PcbIbomExport/` folder. (Or `git clone` the repo and use its
+   `PcbIbomExport/` folder.)
 2. The folder name, the main `.py` file, and the `.manifest` file must
    all share the same base name — this repo already ships them correctly
    matched:
@@ -82,8 +96,11 @@ folder at all:
      Resources/
        PcbIbomExport/
          16x16.png, 32x32.png, 64x64.png
+     lib/
+       InteractiveHtmlBom/      <- bundled copy, keep it with the rest
    ```
-   If you rename anything, rename all three consistently.
+   If you rename anything, rename all three consistently, and copy the
+   whole folder including `lib/`.
 3. In Fusion: **Utilities tab → Scripts and Add-ins → Add-Ins tab**
    (not the Scripts tab — this matters, see note below) **→ +** (green
    plus) → select the `PcbIbomExport` folder.
@@ -108,11 +125,11 @@ stale after an edit.
 2. Look for the **"BOM Export"** tab in the ribbon — a new top-level tab,
    not a panel tucked inside Design/Utilities/etc.
 3. Click **Interactive HTML BOM**.
-4. Choose a folder when prompted; find `<board-name>.html` there.
+4. Check whichever options you want in the dialog, then click OK.
+5. Choose a folder when prompted; find `<board-name>.html` there.
 
-Both versions need the same InteractiveHtmlBom install (see
-Requirements above); the add-in will tell you the exact `pip install`
-command if it can't find it.
+No separate install needed — the add-in uses its bundled copy of
+InteractiveHtmlBom.
 
 ## Customizing BOM options
 
@@ -141,6 +158,20 @@ You still can — InteractiveHtmlBom already supports Eagle/Fusion360 `.brd`
 files natively. This just automates the manual **File → Export → EAGLE →
 Board (.brd)** step in Fusion so you don't have to do it by hand every time
 you want an updated BOM.
+
+## Releasing a new version (maintainers)
+
+Releases are automatic. Bump `"version"` in
+`PcbIbomExport/PcbIbomExport.manifest` (e.g. `1.0.0` → `1.1.0`) and push to
+`main`. The [release workflow](.github/workflows/release.yml) builds
+`PcbIbomExport-v<version>.zip`, checks that everything the add-in needs is
+in it, and publishes a GitHub release with the zip and the plain script
+attached. Pushes that don't change the version just run the build as a
+check. To test a build locally first:
+
+```
+python .github/scripts/build_release.py --out dist
+```
 
 ## License
 

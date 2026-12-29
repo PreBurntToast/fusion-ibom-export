@@ -1,0 +1,64 @@
+# Publishes a GitHub release whenever a new add-in version reaches main.
+#
+# How to release a new version:
+#   1. Bump "version" in PcbIbomExport/PcbIbomExport.manifest (e.g. 1.0.0 -> 1.1.0).
+#   2. Commit and push (or merge) to main.
+# This workflow then builds PcbIbomExport-v<version>.zip and creates a
+# release tagged v<version> with it attached, plus the plain script.
+#
+# Pushes that don't change the version (README edits, etc.) still run the
+# build as a check, but skip creating a release because one already exists
+# for that version. You can also start it by hand from the Actions tab.
+
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Needed to create tags and releases with the built-in GITHUB_TOKEN.
+permissions:
+  contents: write
+
+# Never let two release runs race each other on the same version.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v4
+
+      - name: Build the add-in zip
+        id: build
+        run: python3 .github/scripts/build_release.py --out dist
+
+      - name: Check whether this version is already released
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ steps.build.outputs.version }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Release $TAG already exists -- bump the manifest version to publish a new one."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "No release for $TAG yet -- creating it."
+          fi
+
+      - name: Create the release
+        if: steps.check.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ steps.build.outputs.version }}
+          ZIP: ${{ steps.build.outputs.zip }}
+        run: |
+          gh release create "$TAG" "$ZIP" fusion_ibom_export.py \
+            --target "$GITHUB_SHA" \
+            --title "PcbIbomExport $TAG" \
+            --generate-notes

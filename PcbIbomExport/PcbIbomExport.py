@@ -12,11 +12,16 @@ it will:
   2. Export the PCB you currently have open to an EAGLE-format ".brd" file
      (a file format, not related to the word "board" as in lumber -- it's
      just the standard file extension for this kind of PCB data).
-  3. Hand that file to a separate, free command-line tool called
-     "InteractiveHtmlBom" (ibom for short), which reads it and produces a
-     single self-contained HTML web page -- a Bill of Materials you can
-     open in any browser, where clicking a part in the list highlights it
-     on a picture of the board, and vice versa.
+  3. Hand that file to a free tool called "InteractiveHtmlBom" (ibom for
+     short), which reads it and produces a single self-contained HTML web
+     page -- a Bill of Materials you can open in any browser, where
+     clicking a part in the list highlights it on a picture of the board,
+     and vice versa.
+
+  A copy of ibom ships inside this add-in, in the lib/ folder next to this
+  file, and runs inside Fusion's own built-in Python. You don't need to
+  install Python, pip, or anything else. (Idea and initial research by a
+  user named Bavo, filed as issue #3 on this project's GitHub.)
 
 WHY THE CODE LOOKS THE WAY IT DOES:
 Fusion's automation interface ("API") is written for software engineers,
@@ -53,14 +58,20 @@ FILE STRUCTURE, TOP TO BOTTOM:
 # specific, it's just general-purpose Python plumbing.
 
 import os            # Working with file paths and folders.
+import sys           # sys.path (where Python looks for code to import) and
+                      # sys.argv (the "command line" a program sees) -- both
+                      # used to run the bundled ibom copy, see section 7.
+import io            # io.StringIO() is an in-memory text buffer, used to
+                      # capture ibom's log messages instead of losing them.
+import contextlib    # redirect_stdout/redirect_stderr send printed text
+                      # into that buffer while ibom runs.
+import logging       # Used only to clean up after ibom's logger -- see
+                      # run_ibom_pipeline() in section 7.
 import json          # Custom events (see section 4) can only carry a
                       # plain string as their payload, not a Python list
                       # directly -- json.dumps()/loads() converts our
                       # list of ibom flags to and from that string form.
-import shutil        # shutil.which() finds a program on the system PATH;
-                      # shutil.rmtree() deletes a folder and everything in it.
-import subprocess     # Lets Python launch a *separate* program (in our case,
-                      # the ibom command-line tool) and wait for it to finish.
+import shutil        # shutil.rmtree() deletes a folder and everything in it.
 import tempfile       # Creates a scratch folder in the OS's temp directory
                       # for files we only need briefly.
 import traceback      # Turns a Python error into a readable multi-line
@@ -671,35 +682,24 @@ def export_and_generate_bom(ibom_args):
         # check number along with the "success" message.
         element_count = board.elements.count if board.elements else 0
 
-        # Look for the separate InteractiveHtmlBom tool on this computer.
-        # See the _find_ibom_command() function below for exactly how and
-        # why this search works the way it does.
-        ibom_cmd = _find_ibom_command()
-        if ibom_cmd is None:
-            # We deliberately do NOT try to silently install it for the
-            # user -- see the comment on _find_ibom_command() for why.
-            # Instead we tell them the exact command to run themselves,
-            # using a standalone Python -- not Fusion's own bundled one
-            # (see _find_ibom_command()'s comment for why that wouldn't
-            # work even if we tried to point at it).
-            install_cmd = (
-                "py -m pip install InteractiveHtmlBom wxpython jsonschema"
-                if os.name == "nt"
-                else "python3 -m pip install InteractiveHtmlBom wxpython jsonschema"
-            )
+        # Load the copy of ibom bundled in this add-in's lib/ folder. See
+        # _load_ibom() below for how and why. The only way this fails is
+        # if the lib/ folder is missing or incomplete -- e.g. someone
+        # copied just this .py file without the rest of the add-in folder.
+        ibom_main = _load_ibom()
+        if ibom_main is None:
             ui.messageBox(
-                "InteractiveHtmlBom isn't installed where this add-in can find it.\n\n"
-                "Install it once, using a standalone Python on your system "
-                "PATH (not Fusion's own bundled Python) -- from a normal "
-                "terminal:\n\n"
-                f"  {install_cmd}\n\n"
-                "then click this button again."
+                "This add-in's bundled copy of InteractiveHtmlBom is missing.\n\n"
+                "Expected it at:\n\n"
+                f"  {os.path.join(LIB_DIR, 'InteractiveHtmlBom')}\n\n"
+                "Re-download the whole PcbIbomExport folder (including its "
+                "lib/ subfolder) and reload the add-in."
             )
             return
 
-        # Hand off to the helper function below, which actually launches
-        # the external tool and reports back whether it succeeded.
-        run_ibom_pipeline(ibom_cmd, temp_brd, out_dir, design_name, element_count, ui, ibom_args)
+        # Hand off to the helper function below, which runs ibom and
+        # reports back whether it succeeded.
+        run_ibom_pipeline(ibom_main, temp_brd, out_dir, design_name, element_count, ui, ibom_args)
 
     except Exception:
         # Catch-all safety net for this whole function.
@@ -716,113 +716,150 @@ def export_and_generate_bom(ibom_args):
 
 
 # ---------------------------------------------------------------------------
-# 7. HELPER FUNCTIONS for launching the external InteractiveHtmlBom tool
+# 7. HELPER FUNCTIONS for running the bundled InteractiveHtmlBom copy
 # ---------------------------------------------------------------------------
 
-def _find_ibom_command():
+# Where the bundled copy of ibom lives: a "lib" folder right next to this
+# .py file. Unlike RESOURCE_FOLDER (section 2), this one has to be a full
+# absolute path, because we hand it to Python's own import system rather
+# than to Fusion.
+LIB_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lib')
+
+
+def _load_ibom():
     """
-    Locate the InteractiveHtmlBom program on this computer, and return it
-    as a list of strings (a "command," in the format Python's subprocess
-    module expects -- e.g. ['/usr/local/bin/generate_interactive_bom']).
-    Returns None if the tool can't be found, meaning it isn't installed
-    for a Python this add-in can actually reach.
+    Import the copy of InteractiveHtmlBom bundled in this add-in's lib/
+    folder, and return its main() function -- the same function that runs
+    when you type "generate_interactive_bom" in a terminal. Returns None
+    if the bundled copy is missing.
 
-    THIS FUNCTION USED TO DO SOMETHING DIFFERENT AND WRONG, WORTH
-    EXPLAINING SINCE IT'S AN INSTRUCTIVE MISTAKE:
-    An earlier version of this add-in assumed that sys.executable (a
-    Python built-in that's supposed to give you "the path to the current
-    Python interpreter") would point at Fusion's own bundled Python, and
-    tried to look for the ibom tool in a "Scripts" folder right next to
-    it. That assumption was wrong in a way that's specific to how Fusion
-    works: Fusion *embeds* Python directly inside its own application
-    process, rather than launching a separate python.exe process the way
-    a normal terminal does. For an embedded interpreter like this,
-    sys.executable reports the path to the *host application* doing the
-    embedding -- i.e. Fusion360.exe itself -- not a Python interpreter at
-    all. So the old code was checking for a "Scripts" folder next to
-    Fusion360.exe, which was never going to exist, and the check silently
-    failed every single time without any indication anything was wrong.
-    (Caught and diagnosed by a user named Funkenjaeger, filed as an issue
-    against this project on GitHub -- not something we found ourselves.)
+    HOW THIS WORKS, AND WHY IT REPLACED AN EARLIER APPROACH:
+    Earlier versions of this add-in ran ibom as a separate program, which
+    meant every user had to install their own standalone Python plus ibom
+    with pip before the button would work. A user named Bavo (issue #3)
+    pointed out that a Fusion add-in can simply carry Python packages
+    inside its own folder, and import them into Fusion's built-in Python
+    directly. No separate Python install needed at all.
 
-    Even setting that mistake aside, installing packages into Fusion's
-    real bundled Python (which does exist, just not at the path the old
-    code was checking) wouldn't actually be a good idea anyway: Fusion
-    replaces that entire folder on every update, so anything installed
-    there would silently vanish the next time Fusion updates itself.
+    Normally that's risky: many Python packages contain compiled code that
+    only works with one exact Python version, and Fusion updates its
+    built-in Python every so often. But for reading .brd files, ibom only
+    uses plain Python code and Python's standard library -- its other
+    listed dependencies (wxPython for its settings window, jsonschema for
+    a different file format) are never touched. So the bundled copy should
+    keep working across Fusion's Python updates.
 
-    The only combination that actually works is a standalone Python
-    install (the kind you'd download from python.org, or get via your
-    OS's package manager) with its own Scripts/bin folder already on your
-    system's PATH -- which is exactly what shutil.which() checks for
-    below. This is simpler than the old logic, not just more correct:
-    there's no interpreter path to reason about at all anymore.
+    Two environment variables tell ibom to run in that stripped-down way.
+    These are switches ibom itself provides for exactly this situation,
+    not hacks:
+      INTERACTIVE_HTML_BOM_CLI_MODE    -- "you're being run as a command-
+          line tool, not as a plugin inside KiCad" (KiCad is a different
+          PCB program ibom was originally written for). Without it, ibom
+          tries to load KiCad's own "pcbnew" module, which doesn't exist
+          here.
+      INTERACTIVE_HTML_BOM_NO_DISPLAY  -- "don't try to open any windows,"
+          which is what lets ibom skip wxPython entirely.
+    They must be set BEFORE the import below, since ibom checks the first
+    one the moment it's imported.
     """
-    found = shutil.which("generate_interactive_bom")
-    if found:
-        # subprocess.run() (used later) wants a LIST of command pieces,
-        # even if there's only one, hence the square brackets.
-        return [found]
+    os.environ['INTERACTIVE_HTML_BOM_CLI_MODE'] = '1'
+    os.environ['INTERACTIVE_HTML_BOM_NO_DISPLAY'] = '1'
 
-    # Not found anywhere we know to look.
-    return None
+    # sys.path is the list of folders Python searches when you write
+    # "import something". Putting our lib/ folder at the FRONT (position
+    # 0) makes sure our bundled copy wins, even if some other version of
+    # ibom happens to be installed elsewhere on the computer.
+    if LIB_DIR not in sys.path:
+        sys.path.insert(0, LIB_DIR)
+
+    try:
+        from InteractiveHtmlBom import generate_interactive_bom
+    except ImportError:
+        return None
+    return generate_interactive_bom.main
 
 
-def run_ibom_pipeline(ibom_cmd, brd_path, out_dir, design_name, count, ui, ibom_args):
+def run_ibom_pipeline(ibom_main, brd_path, out_dir, design_name, count, ui, ibom_args):
     """
-    Actually launch the InteractiveHtmlBom tool as a separate program,
-    wait for it to finish, and report the result to the user.
+    Run ibom on the exported .brd file and report the result to the user.
 
-    ibom_cmd: the list returned by _find_ibom_command() above, e.g.
-              ['C:/.../generate_interactive_bom.exe'].
-    brd_path: full path to the .brd file we exported earlier.
-    out_dir:  the folder the user chose for the finished HTML file.
-    design_name: used both as the output filename and to keep the ibom
-              tool from mixing up unrelated boards if run repeatedly.
-    count:    number of components, purely for the success message.
-    ui:       Fusion's UserInterface object, so we can show message boxes.
-    ibom_args: extra command-line flags -- whatever the dialog's
-              checkboxes/text field collected, combined with
-              EXTRA_IBOM_ARGS, built by export_and_generate_bom() and
-              passed straight through from there.
+    ibom_main: the function returned by _load_ibom() above.
+    brd_path:  full path to the .brd file we exported earlier.
+    out_dir:   the folder the user chose for the finished HTML file.
+    design_name: used as the output filename.
+    count:     number of components, purely for the success message.
+    ui:        Fusion's UserInterface object, so we can show message boxes.
+    ibom_args: extra options -- whatever the dialog's checkboxes/text field
+               collected, combined with EXTRA_IBOM_ARGS.
+
+    WHY THIS FUNCTION IS MORE CAREFUL THAN JUST CALLING ibom_main():
+    ibom was written to run as its own program, and a few of its habits
+    are fine there but cause trouble when it runs inside Fusion instead,
+    because Fusion's built-in Python is shared by Fusion itself and every
+    add-in you have loaded:
+
+      1. It reads its options from sys.argv (the "command line"). So we
+         temporarily swap in our own command line, then always put the
+         original back afterward.
+      2. When something goes wrong, it calls sys.exit(), which is how a
+         standalone program quits. Inside Fusion that would try to stop
+         Python itself. sys.exit() works by raising a special error called
+         SystemExit, so we catch that error instead and report it.
+      3. It prints its progress and error messages rather than returning
+         them. We capture that printed text into a buffer so we can show
+         the user ibom's actual error message if something fails.
+      4. Every time it runs, it adds another output channel (a "handler")
+         to its logger and never removes it. Over a long Fusion session
+         those would pile up, one more per click. We remove them after
+         each run.
     """
-    # Build the full command line as a list of strings. This is
-    # equivalent to typing, in a terminal:
-    #   generate_interactive_bom  <brd_path>  --dest-dir <out_dir>
-    #       --name-format <design_name>  --no-browser  <your extra flags>
-    # "--no-browser" stops the tool from automatically popping open a web
-    # browser window itself -- we'd rather just tell the user where the
-    # file ended up. ibom_args (whatever the dialog collected, plus
-    # EXTRA_IBOM_ARGS) is tacked on at the end.
-    cmd = ibom_cmd + [
+    # The "command line" ibom will see. Equivalent to typing, in a
+    # terminal:
+    #   generate_interactive_bom <brd_path> --dest-dir <out_dir>
+    #       --name-format <design_name> --no-browser <your extra flags>
+    # The first entry is just the program's name -- ibom ignores it, but
+    # the command-line convention requires something to be there.
+    # "--no-browser" stops ibom from popping open a web browser itself.
+    argv = [
+        "generate_interactive_bom",
         brd_path,
         "--dest-dir", out_dir,
         "--name-format", design_name,
         "--no-browser",
     ] + ibom_args
 
-    # subprocess.run() launches "cmd" as its own separate program and
-    # waits (blocks) until it finishes before continuing.
-    #   capture_output=True  -- collect whatever the program prints,
-    #                           instead of letting it print to a console
-    #                           window we can't see anyway.
-    #   text=True            -- give us that captured output as normal
-    #                           text (strings) rather than raw bytes.
-    #   creationflags=...    -- Windows-only setting that stops a brief,
-    #                           distracting console window from flashing
-    #                           on screen while the tool runs. Ignored
-    #                           entirely on Mac/Linux (hence the "if
-    #                           os.name == 'nt' else 0").
-    engine_run = subprocess.run(
-        cmd, capture_output=True, text=True,
-        creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
-    )
+    log = io.StringIO()      # collects everything ibom prints
+    saved_argv = sys.argv    # the original command line, restored below
+    exit_code = 0
 
-    # Every well-behaved command-line program reports success or failure
-    # through a numeric "return code" when it finishes: 0 means success,
-    # anything else means something went wrong. We check that here rather
-    # than assuming it worked just because nothing crashed on our end.
-    if engine_run.returncode == 0:
+    sys.argv = argv
+    try:
+        with contextlib.redirect_stdout(log), contextlib.redirect_stderr(log):
+            ibom_main()
+    except SystemExit as e:
+        # e.code is what ibom passed to sys.exit(): None or 0 means it
+        # finished normally, a number means a specific error, and anything
+        # else (like a text message) we just treat as a general failure.
+        if e.code is None:
+            exit_code = 0
+        elif isinstance(e.code, int):
+            exit_code = e.code
+        else:
+            exit_code = 1
+    finally:
+        # "finally" runs no matter what happened above, even if ibom
+        # raised some unexpected error -- so Fusion always gets its
+        # original command line back, and ibom's logger never keeps a
+        # leftover handler.
+        sys.argv = saved_argv
+        ibom_logger = logging.getLogger('InteractiveHtmlBom')
+        for handler in list(ibom_logger.handlers):
+            ibom_logger.removeHandler(handler)
+
+    # Belt and braces: besides ibom saying it succeeded, also check that
+    # the HTML file is actually there before telling the user it worked.
+    html_path = os.path.join(out_dir, design_name + '.html')
+    if exit_code == 0 and os.path.exists(html_path):
         ui.messageBox(
             f"BOM Generation Complete!\n\n"
             f"Extracted {count} component(s) from the real board data.\n\n"
@@ -830,10 +867,9 @@ def run_ibom_pipeline(ibom_cmd, brd_path, out_dir, design_name, count, ui, ibom_
             f"Location: {out_dir}"
         )
     else:
-        # engine_run.stderr holds whatever error text the ibom tool
-        # itself printed, which is far more useful for diagnosing the
-        # problem than just knowing "it failed."
+        # Show the last few lines ibom printed -- that's where its actual
+        # error message ends up -- rather than a vague "it failed".
+        tail = "\n".join(log.getvalue().strip().splitlines()[-8:]) or "(no output)"
         ui.messageBox(
-            f"InteractiveHtmlBom failed (code {engine_run.returncode}):\n\n"
-            f"{engine_run.stderr}"
+            f"InteractiveHtmlBom failed (code {exit_code}):\n\n{tail}"
         )

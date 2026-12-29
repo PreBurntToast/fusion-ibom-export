@@ -5,10 +5,14 @@ this repo. Instead of running a script manually each time, this adds a
 permanent **"Interactive HTML BOM"** button on its own tab in Fusion's PCB
 (Board Layout) editor.
 
-If you just want something that works with zero setup quirks, use
-[`fusion_ibom_export.py`](../fusion_ibom_export.py) instead — run it from
-*Scripts and Add-ins → Scripts*. This add-in is for anyone who wants the
-one-click convenience and doesn't mind a slightly fussier one-time install.
+**No Python or pip install needed.** A copy of InteractiveHtmlBom ships
+inside the add-in's `lib/` folder and runs in Fusion's own built-in Python.
+(Thanks to [Bavo](https://github.com/PreBurntToast/fusion-ibom-export/issues/3)
+for the idea.)
+
+If you'd rather run a single file you can read top to bottom, use
+[`fusion_ibom_export.py`](../fusion_ibom_export.py) instead — but that one
+does need Python and InteractiveHtmlBom installed yourself.
 
 ## Why this needs an add-in, not just a script
 
@@ -19,6 +23,11 @@ what happens if you get any of the steps below wrong) took a lot of
 trial and error. The two things that matter most:
 
 ## Install
+
+The easiest way: download `PcbIbomExport-vX.Y.Z.zip` from the
+[latest release](https://github.com/PreBurntToast/fusion-ibom-export/releases/latest),
+unzip it somewhere permanent, and add the resulting `PcbIbomExport` folder
+from Fusion's **Add-Ins** tab (step 2 below). The details that matter:
 
 **1. Folder and file names must match exactly.** Fusion requires the
 containing folder, the main `.py` file, and the `.manifest` file to all
@@ -33,10 +42,14 @@ PcbIbomExport/
       16x16.png
       32x32.png
       64x64.png
+  lib/
+    InteractiveHtmlBom/      <- bundled copy, don't remove
 ```
 
 If you rename anything, rename all three consistently, or Fusion's
 Add-Ins browser won't recognize the folder as a valid add-in at all.
+Keep the `lib/` folder with the rest — the add-in can't make BOMs
+without it.
 
 **2. Add it from the Add-Ins tab, not the Scripts tab.** In *Scripts and
 Add-ins*, make sure you're on the **Add-Ins** tab before clicking the
@@ -56,40 +69,40 @@ reopen Fusion first if something isn't behaving as expected after an edit.
 2. Look for the **"BOM Export"** tab in the ribbon (a new top-level tab,
    not a panel within Design/Utilities/etc).
 3. Click **Interactive HTML BOM**.
-4. Choose a folder when prompted; find `<board-name>.html` there.
+4. Check whichever options you want in the dialog that appears, then
+   click OK.
+5. Choose a folder when prompted; find `<board-name>.html` there.
 
 ## Requirements
 
-Same as the plain script — [InteractiveHtmlBom](https://github.com/openscopeproject/InteractiveHtmlBom)
-installed for a **standalone Python on your system PATH**, not Fusion's
-own bundled Python (Fusion embeds Python inside its own process rather
-than launching a separate `python.exe`, so there's nothing to install
-into there):
+Just Fusion 360 with the Electronics workspace. InteractiveHtmlBom
+(v2.13.0) is bundled in `lib/` — see [`lib/README.md`](lib/README.md) for
+its license and how to update it.
 
-```
-# Windows
-py -m pip install InteractiveHtmlBom wxpython jsonschema
+For `.brd` files, ibom only needs plain Python and the standard library;
+its wxPython and jsonschema dependencies are never used, so they aren't
+bundled. That also means there's no compiled code in `lib/` that could
+break when Fusion updates its built-in Python.
 
-# Mac/Linux
-python3 -m pip install InteractiveHtmlBom wxpython jsonschema
-```
-
-The add-in will show you this exact command if it can't find
-InteractiveHtmlBom.
+Tested on Windows. macOS should work the same way but hasn't been
+confirmed yet — if you try it there, please report back in the issues.
 
 ## Customizing BOM options
 
-InteractiveHtmlBom supports many more options than just where to save the
-file — drawing copper tracks, adding extra columns from your component
-data, dark mode, and more. Edit the `EXTRA_IBOM_ARGS` list near the top
-of `PcbIbomExport.py` to add any of ibom's command-line flags, e.g.:
+Clicking the button shows a small dialog first, with checkboxes for the
+most commonly wanted options:
 
-```python
-EXTRA_IBOM_ARGS = ["--include-tracks", "--include-nets"]
-```
+- **Include copper tracks** — draws copper traces on the board view
+- **Include nets** — includes net names in the BOM
+- **Dark mode** — dark color scheme
+- **Extra fields** — a comma-separated list of extra columns pulled from
+  component attributes (e.g. `MPN,Supplier`)
 
-See the comment above that constant for more examples, or the full flag
-list in [ibom's own wiki](https://github.com/openscopeproject/InteractiveHtmlBom/wiki/Usage).
+For anything not covered by those checkboxes, `PcbIbomExport.py` still
+has an `EXTRA_IBOM_ARGS` list near the top you can edit by hand — it's
+combined with whatever's checked in the dialog every time. See the
+comment above that constant for details, or the full flag list in
+[ibom's own wiki](https://github.com/openscopeproject/InteractiveHtmlBom/wiki/Usage).
 
 ## A known limitation, worth knowing about
 
