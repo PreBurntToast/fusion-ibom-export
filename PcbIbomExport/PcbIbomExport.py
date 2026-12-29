@@ -3,8 +3,8 @@ PcbIbomExport -- Fusion 360 Add-In
 ===================================
 
 WHAT THIS DOES, IN PLAIN TERMS:
-This add-in puts a button called "Interactive HTML BOM" on its own tab in
-the toolbar of Fusion's PCB (Board Layout) editor. Click the button, and
+This add-in puts a button called "Interactive HTML BOM" in the ADD-INS
+panel of the Utilities tab in Fusion's PCB (Board Layout) editor. Click the button, and
 it will:
   1. Show a small dialog with checkboxes for a few commonly wanted BOM
      options (include copper tracks, include nets, dark mode) and a text
@@ -125,7 +125,7 @@ _handlers = []
 # starts out empty (None) and gets filled in by _attempt_placement() the
 # first time it succeeds. We check this before doing the work again so
 # that re-running things doesn't create duplicate buttons.
-_placement = None   # Will become a 3-item tuple: (workspace, tab, panel)
+_placement = None   # Will become a 2-item tuple: (panel, our_tab_or_None)
 
 # --- Identifiers for the button itself ---
 # Every button/command in Fusion needs a unique internal ID string (never
@@ -186,23 +186,32 @@ RESOURCE_FOLDER = './Resources/PcbIbomExport'
 # PCB editor.
 BOARD_WORKSPACE_ID = 'BoardLayoutEnvironement'
 
-# We don't want to inject our button into one of Fusion's pre-existing
-# toolbar tabs (like "Design" or "Utilities") -- through a lot of trial
-# and error, we found that this particular PCB editor's toolbar (which is
-# actually the old EAGLE software's toolbar, wrapped inside Fusion) only
-# reliably displays buttons that live on a BRAND NEW tab we create
-# ourselves, not ones bolted onto its existing tabs. We did try anchoring
-# a new panel onto the existing "Utilities" tab (right next to SnapEDA and
-# UltraLibrarian's panels there) since that would have looked nicer, but
-# it didn't render either -- so we're back to the approach that's actually
-# proven to work: our own tab, and our own panel within it. These are just
-# internal ID strings and display names for that tab and panel -- pick
-# anything, as long as the ID half is unique and never changes between
-# versions of this add-in.
-TAB_ID = 'pcbIbomExportTab'
-TAB_NAME = 'BOM Export'
-PANEL_ID = 'pcbIbomExportPanel'
-PANEL_NAME = 'BOM Export'
+# Where the button goes: the PCB editor's Utilities tab, in Fusion's own
+# built-in "ADD-INS" panel (next to the Scripts and Add-Ins button). Two
+# reasons: that's where people look for add-ins, and Autodesk's App Store
+# guidelines ask add-ins to use an existing panel or the Add-Ins panel
+# instead of creating new toolbar panels.
+#
+# HISTORY, IN CASE THIS EVER BREAKS AGAIN: earlier versions (up to 1.1.0)
+# gave the button its own "BOM Export" tab instead, because every attempt
+# to use an existing panel during development failed to show up. Those
+# attempts were all made while Fusion was mistakenly treating this add-in
+# as a one-shot *script* (a missing .manifest file -- see the README),
+# which turned out to break toolbar buttons in general. Once that was
+# fixed, a button in this panel was seen rendering fine.
+#
+# ADDINS_PANEL_ID is Fusion's own internal ID for that panel in the PCB
+# editor, read off a diagnostic listing of every panel in this workspace.
+ADDINS_PANEL_ID = 'EaglePcbScriptsAddinsPanel'
+
+# Fallback only: if a future Fusion update renames or removes that panel,
+# the add-in creates its own tab and panel (the pre-1.2.0 layout) so the
+# button never silently disappears. These are just internal ID strings
+# and display names for that tab and panel.
+FALLBACK_TAB_ID = 'pcbIbomExportTab'
+FALLBACK_TAB_NAME = 'BOM Export'
+FALLBACK_PANEL_ID = 'pcbIbomExportPanel'
+FALLBACK_PANEL_NAME = 'BOM Export'
 
 
 # ---------------------------------------------------------------------------
@@ -211,8 +220,9 @@ PANEL_NAME = 'BOM Export'
 
 def _attempt_placement():
     """
-    Create our toolbar tab, panel, and button (if they don't already
-    exist), and remember that we've done so.
+    Put the button in the PCB editor's built-in ADD-INS panel (Utilities
+    tab), or -- only if that panel can't be found -- in a tab and panel of
+    our own. Remembers where it went so stop() can undo exactly that.
 
     Think of this like a one-time "setup" pass, similar to defining a new
     tool in a CAM tool library before you can use it in a toolpath -- this
@@ -221,7 +231,7 @@ def _attempt_placement():
     """
     global _placement
 
-    # If we've already built everything once this session, there's
+    # If we've already placed the button once this session, there's
     # nothing more to do -- just exit the function immediately.
     # ("return" with nothing after it just means "stop here.")
     if _placement is not None:
@@ -238,40 +248,39 @@ def _attempt_placement():
         # can safely do, so we quietly give up rather than crash.
         return
 
-    # Look for our tab by ID first, in case it already exists from an
-    # earlier run this session. itemById() returns None if nothing with
-    # that ID exists yet.
-    tab = workspace.toolbarTabs.itemById(TAB_ID)
-    if tab is None:
-        # Doesn't exist yet -- create it. .add(id, display_name) is the
-        # Fusion API call that actually builds a new tab.
-        tab = workspace.toolbarTabs.add(TAB_ID, TAB_NAME)
+    # Normal case: Fusion's own ADD-INS panel. itemById() returns None if
+    # no panel with that ID exists.
+    panel = workspace.toolbarPanels.itemById(ADDINS_PANEL_ID)
+    our_tab = None   # stays None unless we had to build our own tab
 
-    # Same idea, one level down: look for our panel *inside that tab*
-    # (not inside the workspace generally -- this distinction turned out
-    # to matter a lot during development), and create it if missing.
-    panel = tab.toolbarPanels.itemById(PANEL_ID)
     if panel is None:
-        panel = tab.toolbarPanels.add(PANEL_ID, PANEL_NAME)
+        # Fallback: build our own tab, then our own panel *inside that
+        # tab*. (Adding a panel to the workspace without a tab doesn't
+        # show up anywhere in this PCB editor -- learned the hard way.)
+        our_tab = workspace.toolbarTabs.itemById(FALLBACK_TAB_ID)
+        if our_tab is None:
+            our_tab = workspace.toolbarTabs.add(FALLBACK_TAB_ID, FALLBACK_TAB_NAME)
+        panel = our_tab.toolbarPanels.itemById(FALLBACK_PANEL_ID)
+        if panel is None:
+            panel = our_tab.toolbarPanels.add(FALLBACK_PANEL_ID, FALLBACK_PANEL_NAME)
 
-    # Finally, check whether our button (a "control" in Fusion's
-    # vocabulary) already exists inside that panel, and add it if not.
+    # Add our button (a "control" in Fusion's vocabulary) to that panel,
+    # unless it's already there.
     if not panel.controls.itemById(CMD_ID):
         # _cmd_def is the button's "definition" (name/icon/tooltip),
         # created back in run() below. addCommand() takes that definition
         # and creates the actual visible, clickable button from it.
         control = panel.controls.addCommand(_cmd_def)
         # isPromoted = the button is shown directly in the ribbon, not
-        # tucked away inside a dropdown you have to click to reveal.
+        # tucked away inside the panel's dropdown menu.
         control.isPromoted = True
         # isPromotedByDefault = keep it promoted even after Fusion resets
         # ribbon customizations back to defaults.
         control.isPromotedByDefault = True
 
-    # Remember what we built, so a second call to this function (which
-    # could happen if, for some reason, run() executes more than once)
-    # doesn't try to build everything all over again.
-    _placement = (workspace, tab, panel)
+    # Remember where the button went: the panel, plus our own tab if we
+    # had to create one (None when we used Fusion's built-in panel).
+    _placement = (panel, our_tab)
 
 
 # ---------------------------------------------------------------------------
@@ -548,33 +557,34 @@ def run(context):
 def stop(context):
     """
     Fusion calls this when the add-in is being unloaded (Stop button, or
-    Fusion closing while "Run on Startup" is off). We undo everything we
-    created in run(), in reverse order: delete the button, then delete
-    the panel if it's now empty, then delete the tab if IT is now empty,
+    Fusion closing). We undo everything we created in run(): remove the
+    button, remove our fallback tab and panel if we had to create them,
     then delete the button's definition. This keeps things tidy if you
     reload the add-in repeatedly during development -- without this,
-    you'd accumulate duplicate empty tabs/panels over time.
+    you'd accumulate duplicate buttons over time.
     """
     global _placement
     try:
         ui = adsk.core.Application.get().userInterface
 
         if _placement:
-            # Unpack the 3-item tuple we saved in _attempt_placement().
-            # The underscore means "we don't need the workspace object
-            # here, just the tab and panel" -- a common Python convention
-            # for "ignore this value."
-            _, tab, panel = _placement
+            # Unpack the 2-item tuple saved in _attempt_placement(): the
+            # panel the button went into, and our own tab (None if we used
+            # Fusion's built-in ADD-INS panel).
+            panel, our_tab = _placement
 
             ctrl = panel.controls.itemById(CMD_ID)
             if ctrl:
                 ctrl.deleteMe()
 
-            if panel.controls.count == 0:
-                panel.deleteMe()
-
-            if tab.toolbarPanels.count == 0:
-                tab.deleteMe()
+            # Only ever delete a panel and tab WE created (the fallback).
+            # Fusion's own ADD-INS panel holds its Scripts and Add-Ins
+            # button and other add-ins' buttons -- never delete that.
+            if our_tab is not None:
+                if panel.controls.count == 0:
+                    panel.deleteMe()
+                if our_tab.toolbarPanels.count == 0:
+                    our_tab.deleteMe()
 
         _placement = None
 

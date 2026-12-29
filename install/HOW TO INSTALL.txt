@@ -16,7 +16,8 @@ MAC
   2. Restart Fusion.
 
 THEN
-  Open a board in Fusion's PCB editor and click the "BOM Export" tab.
+  Open a board in Fusion's PCB editor, go to the Utilities tab, and click
+  "Interactive HTML BOM" in the ADD-INS panel.
   The add-in starts by itself every time you open Fusion.
 
 TO UPDATE

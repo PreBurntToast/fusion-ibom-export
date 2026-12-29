@@ -19,7 +19,7 @@ then follow [Install (add-in)](#install-add-in) below.
 |---|---|---|
 | Type | Add-in with a toolbar button | Plain script |
 | Setup | Add one folder — no Python or pip needed, InteractiveHtmlBom is bundled | Copy one file in, plus install Python and InteractiveHtmlBom yourself |
-| Run | Click a permanent button in a "BOM Export" tab | From *Scripts and Add-ins → Scripts*, each time |
+| Run | Click a permanent button in the Utilities tab | From *Scripts and Add-ins → Scripts*, each time |
 | Options | Checkboxes in a dialog | Edit a list in the file |
 | Best for | Most people — one click, nothing else to install | People who already have Python, or want one short file they can read |
 
@@ -117,8 +117,8 @@ Add-ins → Add-Ins tab**, select PcbIbomExport, click **Stop**, then
 ## Usage (add-in)
 
 1. Open your PCB in the Board Layout editor.
-2. Look for the **"BOM Export"** tab in the ribbon — a new top-level tab,
-   not a panel tucked inside Design/Utilities/etc.
+2. Go to the **Utilities** tab. The **Interactive HTML BOM** button is in
+   the **ADD-INS** panel, next to Fusion's Scripts and Add-Ins button.
 3. Click **Interactive HTML BOM**.
 4. Check whichever options you want in the dialog, then click OK.
 5. Choose a folder when prompted; find `<board-name>.html` there.

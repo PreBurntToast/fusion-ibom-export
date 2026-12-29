@@ -58,5 +58,6 @@ xattr -dr com.apple.quarantine "$DEST/PcbIbomExport" 2>/dev/null
 echo "Done!"
 echo
 echo "Restart Fusion (quit and reopen it if it's open). The add-in loads by"
-echo "itself: open a board in the PCB editor and look for the \"BOM Export\" tab."
+echo "itself: open a board in the PCB editor, go to the Utilities tab, and"
+echo "find the \"Interactive HTML BOM\" button in the ADD-INS panel."
 finish 0

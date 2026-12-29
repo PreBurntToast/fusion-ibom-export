@@ -2,8 +2,8 @@
 
 This is the toolbar-button version of the export script one level up in
 this repo. Instead of running a script manually each time, this adds a
-permanent **"Interactive HTML BOM"** button on its own tab in Fusion's PCB
-(Board Layout) editor.
+permanent **"Interactive HTML BOM"** button to the **Utilities** tab of
+Fusion's PCB (Board Layout) editor, in the **ADD-INS** panel.
 
 **No Python or pip install needed.** A copy of InteractiveHtmlBom ships
 inside the add-in's `lib/` folder and runs in Fusion's own built-in Python.
@@ -43,8 +43,8 @@ PcbIbomExport/
 ## Usage
 
 1. Open your PCB in the Board Layout editor.
-2. Look for the **"BOM Export"** tab in the ribbon (a new top-level tab,
-   not a panel within Design/Utilities/etc).
+2. Go to the **Utilities** tab. The **Interactive HTML BOM** button is in
+   the **ADD-INS** panel, next to Fusion's Scripts and Add-Ins button.
 3. Click **Interactive HTML BOM**.
 4. Check whichever options you want in the dialog that appears, then
    click OK.
@@ -81,12 +81,13 @@ combined with whatever's checked in the dialog every time. See the
 comment above that constant for details, or the full flag list in
 [ibom's own wiki](https://github.com/openscopeproject/InteractiveHtmlBom/wiki/Usage).
 
-## A known limitation, worth knowing about
+## Where the button goes
 
-The button lives on its own dedicated tab rather than tucked next to
-other plugins like SnapEDA or UltraLibrarian on the Utilities tab. That
-placement was attempted and specifically did not work in testing — new
-panels attached to Fusion's pre-existing tabs in this workspace didn't
-render at all, while a brand-new tab reliably does. If a future Fusion
-update changes this, the fix lives entirely in the `_attempt_placement()`
-function in `PcbIbomExport.py`.
+The button goes in Fusion's own **ADD-INS** panel on the PCB editor's
+Utilities tab, where people look for add-ins (and where Autodesk's App
+Store guidelines ask add-ins to go, rather than adding new toolbar
+panels). Versions up to 1.1.0 used a separate "BOM Export" tab instead.
+
+If a future Fusion update renames that panel, the add-in falls back to
+creating its own "BOM Export" tab, so the button doesn't disappear. The
+placement logic lives in `_attempt_placement()` in `PcbIbomExport.py`.

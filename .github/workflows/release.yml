@@ -62,7 +62,7 @@ jobs:
           ### Install
           1. Download **PcbIbomExport-v${{ steps.build.outputs.version }}.zip** below and extract it.
           2. Double-click **Install (Windows).bat** or **Install (Mac).command**.
-          3. Restart Fusion, open a board in the PCB editor, and use the **BOM Export** tab.
+          3. Restart Fusion, open a board in the PCB editor, and find the button in **Utilities → ADD-INS**.
 
           Updating? Run the new installer the same way; it replaces the old version.
           Details and other ways to install: [README](https://github.com/${{ github.repository }}#install-add-in)

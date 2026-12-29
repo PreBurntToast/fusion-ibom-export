@@ -32,7 +32,8 @@ if errorlevel 8 goto :copyfailed
 echo  Done!
 echo.
 echo  Restart Fusion. The add-in loads by itself: open a board in the PCB
-echo  editor and look for the "BOM Export" tab.
+echo  editor, go to the Utilities tab, and find the "Interactive HTML BOM"
+echo  button in the ADD-INS panel.
 tasklist /FI "IMAGENAME eq Fusion360.exe" 2>nul | find /I "Fusion360.exe" >nul && echo. && echo  Fusion is open right now - quit and reopen it to load this version.
 goto :end
 
