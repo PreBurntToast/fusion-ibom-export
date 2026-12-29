@@ -22,12 +22,19 @@ What it does:
      of the zip, next to the PcbIbomExport/ folder, with the Mac installer
      marked as runnable.
 
+With --bundle, it also builds dist/PcbIbomExport-v<version>-appstore.zip:
+the add-in laid out as an Autodesk App Store ".bundle" (PackageContents.xml
+plus a Contents/ folder), in the same format as App Store add-ins such as
+SnapEDA and UltraLibrarian. This is for App Store submissions only; it is
+not attached to GitHub releases.
+
 When run inside GitHub Actions, it also hands the version number to the
 next workflow steps through the GITHUB_OUTPUT file.
 """
 
 import argparse
 import json
+import uuid
 import os
 import re
 import sys
@@ -55,6 +62,44 @@ INSTALL_FILES = [
     "HOW TO INSTALL.txt",
 ]
 
+# App Store bundle identity. UPGRADE_CODE must NEVER change: Windows
+# installers use it to recognize every version as the same product, so
+# installing a new version replaces the old one. Each version gets its own
+# PRODUCT_CODE, derived from the version number so rebuilding the same
+# version always gives the same code.
+BUNDLE_NAME = "PcbIbomExport"
+BUNDLE_UPGRADE_CODE = "{09CE4283-75FB-411D-8A53-42D87C876037}"
+BUNDLE_PRODUCT_CODE_NAMESPACE = uuid.UUID("c4027391-1c87-496d-8bca-a12bcfba4e1a")
+BUNDLE_URL = "https://github.com/PreBurntToast/fusion-ibom-export"
+
+PACKAGE_CONTENTS = '''<?xml version="1.0" encoding="utf-8"?>
+<ApplicationPackage SchemaVersion="1.0"
+	ProductType="Application"
+	AutodeskProduct="Fusion360"
+	Name="{name}"
+	Description="{description}"
+	AppVersion="{version}"
+	Author="{author}"
+	AppNameSpace="com.autodesk.exchange.Fusion360.{name}"
+	OnlineDocumentation="{url}"
+	ProductCode="{product_code}"
+	UpgradeCode="{upgrade_code}" >
+
+	<CompanyDetails Name="{author}"
+		Phone=" "
+		Url="{url}"
+		Email="" />
+
+	<RuntimeRequirements OS="win64|mac" Platform="Fusion360" SeriesMin="" />
+
+	<Components>
+		<RuntimeRequirements OS="win64|mac" Platform="Fusion360" SeriesMin="" />
+		<ComponentEntry AppName="{name}" Version="{version}" ModuleName="./Contents/{addin}.manifest" AppDescription="{description}" />
+	</Components>
+
+</ApplicationPackage>
+'''
+
 # Never ship these.
 SKIP_DIRS = {"__pycache__", ".git", ".vscode", ".idea"}
 # .env and .vscode/ are local editor settings Fusion creates for debugging,
@@ -68,10 +113,59 @@ def fail(msg):
     sys.exit(1)
 
 
+def addin_files(addin_dir):
+    """Yield (full path, path relative to the add-in folder, with forward
+    slashes) for every file that belongs in a release, skipping caches,
+    local editor settings and OS clutter."""
+    for root, dirs, files in os.walk(addin_dir):
+        dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS)
+        for name in sorted(files):
+            if name in SKIP_FILES or name.endswith(SKIP_SUFFIXES):
+                continue
+            full = os.path.join(root, name)
+            yield full, os.path.relpath(full, addin_dir).replace(os.sep, "/")
+
+
+def build_bundle(addin_dir, manifest, version, out_dir):
+    """Build the Autodesk App Store bundle zip:
+        PcbIbomExport.bundle/
+          PackageContents.xml
+          Contents/          <- everything from the add-in folder
+    The add-in's .py and .manifest sit directly in Contents/, as in other
+    App Store add-ins; the add-in finds its icons and lib/ relative to its
+    own file, so nothing in the code changes."""
+    def xml_escape(text):
+        return (str(text).replace("&", "&amp;").replace('"', "&quot;")
+                .replace("<", "&lt;").replace(">", "&gt;"))
+    product_code = "{" + str(uuid.uuid5(BUNDLE_PRODUCT_CODE_NAMESPACE, version)).upper() + "}"
+    package_contents = PACKAGE_CONTENTS.format(
+        name=BUNDLE_NAME,
+        description=xml_escape(manifest.get("description", {}).get("", "")),
+        version=version,
+        author=xml_escape(manifest.get("author", "")),
+        url=BUNDLE_URL,
+        product_code=product_code,
+        upgrade_code=BUNDLE_UPGRADE_CODE,
+        addin=ADDIN,
+    )
+    root = f"{BUNDLE_NAME}.bundle"
+    zip_path = os.path.join(out_dir, f"{ADDIN}-v{version}-appstore.zip")
+    count = 0
+    with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr(f"{root}/PackageContents.xml", package_contents.replace("\n", "\r\n"))
+        count += 1
+        for full, rel in addin_files(addin_dir):
+            z.write(full, f"{root}/Contents/{rel}")
+            count += 1
+    print(f"bundle:  {zip_path} ({count} files, {os.path.getsize(zip_path):,} bytes)")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--repo", default=".", help="repo root (default: current folder)")
     ap.add_argument("--out", default="dist", help="folder to write the zip into")
+    ap.add_argument("--bundle", action="store_true",
+                    help="also build the Autodesk App Store .bundle zip")
     args = ap.parse_args()
 
     addin_dir = os.path.join(args.repo, ADDIN)
@@ -110,15 +204,9 @@ def main():
     zip_path = os.path.join(args.out, f"{ADDIN}-v{version}.zip")
     count = 0
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:
-        for root, dirs, files in os.walk(addin_dir):
-            dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS)
-            for name in sorted(files):
-                if name in SKIP_FILES or name.endswith(SKIP_SUFFIXES):
-                    continue
-                full = os.path.join(root, name)
-                arc = os.path.join(ADDIN, os.path.relpath(full, addin_dir))
-                z.write(full, arc.replace(os.sep, "/"))
-                count += 1
+        for full, rel in addin_files(addin_dir):
+            z.write(full, f"{ADDIN}/{rel}")
+            count += 1
         for name in INSTALL_FILES:
             info = zipfile.ZipInfo.from_file(os.path.join(install_dir, name), name)
             info.compress_type = zipfile.ZIP_DEFLATED
@@ -132,6 +220,9 @@ def main():
 
     print(f"version: {version}")
     print(f"built:   {zip_path} ({count} files, {os.path.getsize(zip_path):,} bytes)")
+
+    if args.bundle:
+        build_bundle(addin_dir, manifest, version, args.out)
 
     gh_out = os.environ.get("GITHUB_OUTPUT")
     if gh_out:

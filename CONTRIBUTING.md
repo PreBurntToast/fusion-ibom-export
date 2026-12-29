@@ -34,3 +34,31 @@ check. To test a build locally first:
 ```
 python .github/scripts/build_release.py --out dist
 ```
+
+## Autodesk App Store package (maintainers)
+
+For an App Store submission, build the `.bundle` package alongside the
+normal zip:
+
+```
+python .github/scripts/build_release.py --out dist --bundle
+```
+
+This adds `dist/PcbIbomExport-v<version>-appstore.zip`, containing
+`PcbIbomExport.bundle/` with a `PackageContents.xml` and the add-in in
+`Contents/`, the same layout as other App Store add-ins. It isn't
+attached to GitHub releases.
+
+- **Keep `BUNDLE_UPGRADE_CODE` in `build_release.py` unchanged, forever.**
+  Windows installers use it to recognize new versions as upgrades. Each
+  version's `ProductCode` is derived from the version number
+  automatically.
+- **Keep the manifest's `"id"` unchanged** for the same reason.
+- **Startup time:** Autodesk requires add-ins to load in under 0.005
+  seconds. Only `os` and `adsk.core` are imported at the top of
+  `PcbIbomExport.py`; everything else is imported inside the function
+  that uses it. Keep it that way. To measure, run
+  `setx APPLOG_FOR_PERFORMANCE yes`, restart Fusion, and search the newest
+  log in `%LOCALAPPDATA%\Autodesk\Autodesk Fusion 360\<ID>\logs\` for
+  "ran script". (1.3.0 measured 0.002 s load, 0.002 s run.)
+
