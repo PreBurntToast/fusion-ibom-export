@@ -360,6 +360,12 @@ INPUT_INCLUDE_TRACKS = 'includeTracks'
 INPUT_INCLUDE_NETS = 'includeNets'
 INPUT_DARK_MODE = 'darkMode'
 INPUT_EXTRA_FIELDS = 'extraFields'
+INPUT_PRIVACY_NOTE = 'privacyNote'
+
+# Autodesk's App Store requires the privacy policy to be linked from inside
+# the add-in, not just from the store listing. It's shown as a small line
+# at the bottom of the options dialog.
+PRIVACY_URL = 'https://github.com/PreBurntToast/fusion-ibom-export/blob/main/PRIVACY.md'
 
 
 class CommandExecutedHandler(adsk.core.CommandEventHandler):
@@ -452,6 +458,14 @@ class CommandCreatedHandler(adsk.core.CommandCreatedEventHandler):
             # addStringValueInput(id, label, default) -- a plain text box.
             inputs.addStringValueInput(
                 INPUT_EXTRA_FIELDS, 'Extra fields (comma-separated)', ''
+            )
+            # addTextBoxCommandInput(id, label, text, rows, readOnly) -- a
+            # read-only line of text. Fusion displays simple HTML in it, so
+            # the link opens the privacy policy in your web browser.
+            inputs.addTextBoxCommandInput(
+                INPUT_PRIVACY_NOTE, '',
+                f'Collects no data. <a href="{PRIVACY_URL}">Privacy policy</a>',
+                1, True
             )
 
             on_execute = CommandExecutedHandler()

@@ -1,7 +1,7 @@
 # Privacy Policy — Interactive PCB BOM
 
 **Effective date:** December 28, 2026
-**Last updated:** December 28, 2026
+**Last updated:** December 28, 2026 (added retention, deletion and consent sections)
 
 This policy covers Interactive PCB BOM, a free add-in for Autodesk Fusion
 published by PreBurntToast, along with the plain script and installers in
@@ -53,6 +53,35 @@ policy:
 
 Your use of Autodesk Fusion itself is subject to Autodesk's privacy
 practices.
+
+## If you contact the publisher
+
+The add-in itself sends nothing. If you choose to contact the publisher
+for support, by email or by opening a GitHub issue, the publisher receives
+what you send: your email address or GitHub username, and your message.
+That information is used only to reply to you and is not shared, sold, or
+added to any mailing list. GitHub issues are public and governed by
+GitHub's privacy statement.
+
+## Data retention and deletion
+
+- **Data collected by the add-in:** none, so the publisher holds nothing
+  to retain or delete.
+- **Files on your computer:** the temporary export file is deleted
+  automatically when each export finishes. The BOM files you save stay
+  wherever you saved them, under your control; delete them anytime.
+- **Support emails:** kept in the publisher's mailbox only as long as
+  needed to help you. Email the address below to have yours deleted.
+- **Uninstalling:** removing the add-in (deleting its folder, or the
+  Autodesk App Store's uninstaller for App Store installs) removes it
+  completely. It leaves no data behind.
+
+## Your choices and consent
+
+Because the add-in collects no data, there is no consent to give or
+withdraw, and nothing to opt out of. If you've contacted the publisher by
+email, you can ask at any time for your messages and address to be
+deleted, and they will be.
 
 ## Children's privacy
 
