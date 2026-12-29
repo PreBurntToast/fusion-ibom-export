@@ -16,6 +16,10 @@ Fusion doesn't load two.
   code changes.
 - **Bundled InteractiveHtmlBom** lives in `PcbIbomExport/lib/`. See
   [`lib/README.md`](PcbIbomExport/lib/README.md) for how to update it.
+- **Logo:** `assets/make_logo.py` draws it and writes every size: the
+  App Store icon (`assets/logo-120.png`) and the toolbar icons in
+  `PcbIbomExport/Resources/PcbIbomExport/`. Change the logo there and
+  re-run it rather than editing the PNGs by hand.
 - **Installers** for the release zip are in `install/`.
   `.gitattributes` keeps their line endings right (CRLF for the `.bat`,
   LF for the `.command`).

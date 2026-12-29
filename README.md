@@ -1,4 +1,4 @@
-# Interactive PCB BOM for Fusion
+# <img src="assets/logo-120.png" width="48" height="48" alt="" align="top"> Interactive PCB BOM for Fusion
 
 <img width="299" height="157" alt="image" src="https://github.com/user-attachments/assets/9266d9c9-ef51-40ba-a1f3-b851edcb8302" />
 
