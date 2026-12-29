@@ -474,6 +474,16 @@ class CommandCreatedHandler(adsk.core.CommandCreatedEventHandler):
                 1, True
             )
 
+            # helpFile puts a small "?" button in the dialog's lower-left
+            # corner (Fusion's version of F1 help). Clicking it opens
+            # help.html, which sits next to this file, in the web browser.
+            # The page has the usage steps and the full privacy policy.
+            # Skipped quietly if the file isn't there, so a copy without it
+            # still works, just without the button.
+            help_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'help.html')
+            if os.path.isfile(help_path):
+                cmd.helpFile = help_path
+
             on_execute = CommandExecutedHandler()
             cmd.execute.add(on_execute)
             # Keep a reference alive -- see the big comment in section 2

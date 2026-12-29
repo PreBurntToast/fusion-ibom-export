@@ -50,6 +50,7 @@ ADDIN = "PcbIbomExport"
 REQUIRED = [
     f"{ADDIN}.py",
     f"{ADDIN}.manifest",
+    "help.html",
     f"Resources/{ADDIN}/16x16.png",
     f"Resources/{ADDIN}/32x32.png",
     f"Resources/{ADDIN}/64x64.png",
@@ -149,6 +150,61 @@ def privacy_text(path):
     return text.replace("\n", "\r\n").encode("utf-8")
 
 
+def md_to_html(md):
+    """A tiny Markdown-to-HTML converter, just enough for PRIVACY.md:
+    headings, paragraphs, "- " bullet lists, **bold** and [links](url)."""
+    import html as _html
+    def inline(text):
+        text = _html.escape(text, quote=False)
+        text = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", text)
+        return re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r'<a href="\2">\1</a>', text)
+    out, para, items = [], [], []
+    def flush():
+        if para:
+            out.append("<p>" + inline(" ".join(para)) + "</p>")
+            para.clear()
+        if items:
+            out.append("<ul>" + "".join(f"<li>{inline(i)}</li>" for i in items) + "</ul>")
+            items.clear()
+    for line in md.replace("\r\n", "\n").split("\n"):
+        stripped = line.strip()
+        if not stripped:
+            flush()
+        elif stripped.startswith("#"):
+            flush()
+            level = len(stripped) - len(stripped.lstrip("#"))
+            # The page already has its own h1/h2, so the policy's headings
+            # sit one level lower.
+            out.append(f"<h{level + 1}>{inline(stripped[level:].strip())}</h{level + 1}>")
+        elif stripped.startswith("- "):
+            if para:
+                flush()
+            items.append(stripped[2:])
+        elif items and line.startswith("  "):
+            items[-1] += " " + stripped      # continuation of a bullet
+        else:
+            para.append(stripped)
+    flush()
+    return "\n".join(out)
+
+
+def help_html(addin_dir, privacy_path):
+    """help.html (the page behind the ? button in the add-in's dialog) with
+    the full privacy policy rendered into it, so the policy's text is
+    readable from inside the app. PRIVACY.md stays the single source."""
+    with open(os.path.join(addin_dir, "help.html"), encoding="utf-8") as f:
+        page = f.read()
+    if "<!--PRIVACY-->" not in page:
+        fail("help.html is missing its <!--PRIVACY--> placeholder")
+    with open(privacy_path, encoding="utf-8") as f:
+        md = f.read()
+    # Drop the policy's own title line; the page's "Privacy" heading
+    # already introduces it.
+    md = re.sub(r"\A# [^\n]*\n", "", md)
+    policy = md_to_html(md)
+    return page.replace("<!--PRIVACY-->", policy).encode("utf-8")
+
+
 def build_bundle(addin_dir, manifest, version, out_dir, privacy_path):
     """Build the Autodesk App Store bundle zip:
         PcbIbomExport.bundle/
@@ -181,7 +237,10 @@ def build_bundle(addin_dir, manifest, version, out_dir, privacy_path):
         z.writestr(f"{root}/PackageContents.xml", package_contents.replace("\n", "\r\n"))
         count += 1
         for full, rel in addin_files(addin_dir):
-            z.write(full, f"{root}/Contents/{rel}")
+            if rel == "help.html":
+                z.writestr(f"{root}/Contents/{rel}", help_html(addin_dir, privacy_path))
+            else:
+                z.write(full, f"{root}/Contents/{rel}")
             count += 1
         z.writestr(f"{root}/Contents/PRIVACY.txt", privacy_text(privacy_path))
         count += 1
@@ -243,7 +302,10 @@ def main():
     count = 0
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:
         for full, rel in addin_files(addin_dir):
-            z.write(full, f"{ADDIN}/{rel}")
+            if rel == "help.html":
+                z.writestr(f"{ADDIN}/{rel}", help_html(addin_dir, privacy_path))
+            else:
+                z.write(full, f"{ADDIN}/{rel}")
             count += 1
         z.writestr(f"{ADDIN}/PRIVACY.txt", privacy_text(privacy_path))
         count += 1

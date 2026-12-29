@@ -23,6 +23,11 @@ HOW TO USE
   4. Click OK and choose a folder.
   5. Open <board name>.html from that folder in any web browser.
 
+HELP INSIDE FUSION
+  Click the ? button in the lower-left corner of the options dialog. It
+  opens a help page (help.html) with these steps and the full privacy
+  policy.
+
 TIPS
   - Tracks and nets are hidden by default in the BOM page. Click the gear
     (settings) icon in the page to show them.

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interactive PCB BOM - Help</title>
+<style>
+  body { font-family: "Segoe UI", -apple-system, Helvetica, Arial, sans-serif; max-width: 760px;
+         margin: 2em auto; padding: 0 1.2em; line-height: 1.5; color: #222; }
+  h1 { font-size: 1.6em; margin-bottom: 0.2em; }
+  h2 { font-size: 1.2em; margin-top: 1.8em; border-bottom: 1px solid #ddd; padding-bottom: 0.2em; }
+  h3 { font-size: 1.05em; margin-top: 1.4em; }
+  table { border-collapse: collapse; margin: 0.6em 0; }
+  td { padding: 0.25em 0.8em 0.25em 0; vertical-align: top; }
+  td:first-child { font-weight: 600; white-space: nowrap; }
+  code { background: #f2f2f2; padding: 0 0.25em; border-radius: 3px; }
+  .lead { color: #555; margin-top: 0; }
+  a { color: #0b66c3; }
+</style>
+</head>
+<body>
+<h1>Interactive PCB BOM</h1>
+<p class="lead">A clickable, browser-based bill of materials of the board open in Fusion, for ordering parts and hand assembly.</p>
+
+<h2>How to use</h2>
+<ol>
+  <li>Open your board in Fusion's PCB editor.</li>
+  <li>Go to the <b>Utilities</b> tab. In the <b>ADD-INS</b> panel, click <b>Interactive PCB BOM</b>.</li>
+  <li>Choose any options (all optional), then click <b>OK</b>.</li>
+  <li>Choose the folder to save the BOM in.</li>
+  <li>Open <code>&lt;board name&gt;.html</code> from that folder in any web browser.</li>
+</ol>
+
+<h2>Options</h2>
+<table>
+  <tr><td>Include copper tracks</td><td>Draws the copper traces on the board view.</td></tr>
+  <tr><td>Include nets</td><td>Adds net names, so you can highlight a whole net.</td></tr>
+  <tr><td>Dark mode</td><td>Starts the BOM page in a dark color scheme.</td></tr>
+  <tr><td>Extra fields</td><td>Extra BOM columns taken from your parts' attributes, comma-separated, for example <code>MPN,Supplier</code>. Leave it empty for none. A name that no part has just gives an empty column.</td></tr>
+</table>
+
+<h2>Tips</h2>
+<ul>
+  <li>Tracks and nets are hidden by default in the BOM page, even when included. Click the gear (settings) icon in the page to show them.</li>
+  <li>Click a row to highlight the part on the board; click a part on the board to find its row. The Sourced and Placed checkboxes let you tick parts off as you order and solder them.</li>
+  <li>The BOM is one self-contained HTML file. Send it to whoever is assembling the board; they don't need Fusion or any other software to view it.</li>
+</ul>
+
+<h2>Uninstalling</h2>
+<p>Windows Settings &gt; Apps &gt; Installed apps, select Interactive PCB BOM, choose Uninstall, then restart Fusion.</p>
+
+<h2>Support</h2>
+<p>Email <a href="mailto:tittles.pewter-1f@icloud.com">tittles.pewter-1f@icloud.com</a>, or <a href="https://github.com/PreBurntToast/fusion-ibom-export/issues">open an issue on GitHub</a>. Please include your Fusion version and any error message shown.</p>
+
+<h2>Credits</h2>
+<p>BOM generation by <a href="https://github.com/openscopeproject/InteractiveHtmlBom">InteractiveHtmlBom</a> by qu1ck, MIT license, included unmodified. Interactive PCB BOM is open source: <a href="https://github.com/PreBurntToast/fusion-ibom-export">github.com/PreBurntToast/fusion-ibom-export</a>.</p>
+
+<h2 id="privacy">Privacy</h2>
+<p>Interactive PCB BOM collects no data and makes no network connections. The full policy follows; it is also in <code>PRIVACY.txt</code> next to this file and <a href="https://github.com/PreBurntToast/fusion-ibom-export/blob/main/PRIVACY.md">online</a>.</p>
+<!--PRIVACY-->
+</body>
+</html>

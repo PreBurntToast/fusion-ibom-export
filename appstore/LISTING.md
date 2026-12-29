@@ -25,7 +25,16 @@ Features:
 - Options for copper tracks, net names, dark mode, and extra BOM columns from your parts' attributes (such as MPN or supplier).
 - The result is a single, self-contained HTML file. Send it to whoever is assembling the board; they don't need Fusion or any other software to view it.
 - Nothing else to install. The BOM engine is included and runs inside Fusion.
+- Built-in help: the ? button in the add-in's dialog opens a help page.
 - Collects no data and makes no network connections. Privacy policy: https://github.com/PreBurntToast/fusion-ibom-export/blob/main/PRIVACY.md
+
+In the BOM page:
+- Parts with the same value and footprint are grouped into one row with a quantity, ready to paste into a parts order. You can also ungroup them, or list them by net.
+- Sourced and Placed checkboxes let you tick parts off as you order and solder them. The ticks are remembered in your browser, so you can close the page and pick up where you left off.
+- Filter the list by value or footprint, or type a reference such as R5 to find one part.
+- View the front, the back, or both sides side by side, and choose the layout that fits your screen.
+- Pin 1 can be marked, and the board picture zooms and pans with the mouse.
+- With tracks and nets included, click a net to highlight it across the board.
 
 Requirements: Autodesk Fusion with the Electronics workspace, on Windows.
 
@@ -41,7 +50,7 @@ https://github.com/PreBurntToast/fusion-ibom-export/blob/main/PRIVACY.md
 ## Version Number
 
 ```
-1.3.2
+1.3.3
 ```
 
 ## Version Description
@@ -53,13 +62,23 @@ First Autodesk App Store release. Button in Utilities > ADD-INS; options for tra
 ## General Usage Instructions
 
 ```
-1. Open your board in Fusion's PCB editor.
-2. Go to the Utilities tab and click Interactive PCB BOM in the ADD-INS panel.
-3. Choose any options: Include copper tracks, Include nets, Dark mode, and Extra fields (comma-separated attribute names, such as MPN,Supplier).
-4. Click OK and choose a folder.
+1. Open your board in Fusion's PCB editor. The add-in works on the board that is open and active, so switch to the board document first if you have a schematic or 3D design open.
+2. Go to the Utilities tab. In the ADD-INS panel, click Interactive PCB BOM. A small options dialog opens.
+3. Choose any options. All of them are optional, and the defaults make a plain BOM:
+   - Include copper tracks: draws the copper traces on the board picture.
+   - Include nets: adds net names, so you can highlight a whole net.
+   - Dark mode: starts the BOM page in a dark color scheme.
+   - Extra fields: extra BOM columns taken from your parts' attributes, comma-separated, such as MPN,Supplier. Leave it empty for none.
+4. Click OK, then choose the folder to save the BOM in. The add-in exports the board and builds the BOM; this usually takes a few seconds, and a message tells you when it's done.
 5. Open <board name>.html from that folder in any web browser.
 
-Tips: Tracks and nets are hidden by default in the BOM page; click the gear (settings) icon in the page to show them. The HTML file is self-contained, so you can send it to whoever is assembling the board.
+Using the BOM page:
+- Click a row to highlight that part on the board, or click a part on the board to find its row.
+- Tick the Sourced and Placed checkboxes as you order and solder parts; your browser remembers them.
+- Tracks and nets are hidden by default even when included. Click the gear (settings) icon in the page to show them.
+- Send the HTML file to whoever is assembling the board. It is self-contained and needs no other software.
+
+Help: click the ? button in the lower-left corner of the options dialog to open the help page, which also includes the full privacy policy. Run the add-in again any time the board changes, to get an up-to-date BOM.
 ```
 
 ## Installation/Uninstallation (1000)
