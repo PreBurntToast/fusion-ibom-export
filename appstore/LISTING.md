@@ -25,7 +25,7 @@ Features:
 - Options for copper tracks, net names, dark mode, and extra BOM columns from your parts' attributes (such as MPN or supplier).
 - The result is a single, self-contained HTML file. Send it to whoever is assembling the board; they don't need Fusion or any other software to view it.
 - Nothing else to install. The BOM engine is included and runs inside Fusion.
-- Built-in help: the ? button in the add-in's dialog opens a help page.
+- Built-in help: the info (i) button in the add-in's dialog opens a help page.
 - Collects no data and makes no network connections. Privacy policy: https://github.com/PreBurntToast/fusion-ibom-export/blob/main/PRIVACY.md
 
 In the BOM page:
@@ -78,7 +78,7 @@ Using the BOM page:
 - Tracks and nets are hidden by default even when included. Click the gear (settings) icon in the page to show them.
 - Send the HTML file to whoever is assembling the board. It is self-contained and needs no other software.
 
-Help: click the ? button in the lower-left corner of the options dialog to open the help page, which also includes the full privacy policy. Run the add-in again any time the board changes, to get an up-to-date BOM.
+Help: click the info (i) button in the lower-left corner of the options dialog to open the help page, which also includes the full privacy policy. Run the add-in again any time the board changes, to get an up-to-date BOM.
 ```
 
 ## Installation/Uninstallation (1000)

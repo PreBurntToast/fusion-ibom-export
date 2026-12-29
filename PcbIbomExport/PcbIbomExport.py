@@ -474,7 +474,7 @@ class CommandCreatedHandler(adsk.core.CommandCreatedEventHandler):
                 1, True
             )
 
-            # helpFile puts a small "?" button in the dialog's lower-left
+            # helpFile puts a small info (i) button in the dialog's lower-left
             # corner (Fusion's version of F1 help). Clicking it opens
             # help.html, which sits next to this file, in the web browser.
             # The page has the usage steps and the full privacy policy.

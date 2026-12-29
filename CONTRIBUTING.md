@@ -41,7 +41,7 @@ python .github/scripts/build_release.py --out dist
 
 ## Autodesk App Store package (maintainers)
 
-`PcbIbomExport/help.html` is the page behind the **?** button in the add-in's
+`PcbIbomExport/help.html` is the page behind the info (**i**) button in the add-in's
 dialog (`Command.helpFile`, Fusion's version of F1 help). The build replaces
 its `<!--PRIVACY-->` placeholder with `PRIVACY.md` rendered to HTML, so edit
 the policy only in `PRIVACY.md`. The App Store checklist also asks for at least

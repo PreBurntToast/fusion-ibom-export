@@ -189,7 +189,7 @@ def md_to_html(md):
 
 
 def help_html(addin_dir, privacy_path):
-    """help.html (the page behind the ? button in the add-in's dialog) with
+    """help.html (the page behind the info (i) button in the add-in's dialog) with
     the full privacy policy rendered into it, so the policy's text is
     readable from inside the app. PRIVACY.md stays the single source."""
     with open(os.path.join(addin_dir, "help.html"), encoding="utf-8") as f:

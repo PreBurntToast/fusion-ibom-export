@@ -24,7 +24,7 @@ HOW TO USE
   5. Open <board name>.html from that folder in any web browser.
 
 HELP INSIDE FUSION
-  Click the ? button in the lower-left corner of the options dialog. It
+  Click the info (i) button in the lower-left corner of the options dialog. It
   opens a help page (help.html) with these steps and the full privacy
   policy.
 
