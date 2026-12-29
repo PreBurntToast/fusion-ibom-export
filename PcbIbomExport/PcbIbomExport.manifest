@@ -6,7 +6,7 @@
     "description": {
         "": "Interactive PCB BOM: a clickable, browser-based bill of materials of the open board, for ordering parts and hand assembly"
     },
-    "version": "1.3.1",
+    "version": "1.3.2",
     "runOnStartup": true,
     "supportedOS": "windows|mac",
     "editEnabled": true

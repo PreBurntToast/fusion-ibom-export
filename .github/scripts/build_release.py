@@ -18,7 +18,11 @@ What it does:
      leaving out Python cache files and OS clutter. The zip keeps the
      PcbIbomExport/ folder at its top level, so unzipping it gives users
      a folder Fusion recognizes as-is.
-  4. Adds the installers and install guide from install/ at the top level
+  4. Copies the repo's PRIVACY.md into the add-in folder of the zip as
+     PRIVACY.txt: the App Store requires the privacy policy's full text to
+     ship inside the app, and the add-in's options dialog links to it.
+     Copying at build time keeps PRIVACY.md the single source of truth.
+  5. Adds the installers and install guide from install/ at the top level
      of the zip, next to the PcbIbomExport/ folder, with the Mac installer
      marked as runnable.
 
@@ -137,7 +141,15 @@ def addin_files(addin_dir):
             yield full, os.path.relpath(full, addin_dir).replace(os.sep, "/")
 
 
-def build_bundle(addin_dir, manifest, version, out_dir):
+def privacy_text(path):
+    """PRIVACY.md as Windows-friendly plain text (CRLF line endings), so it
+    opens cleanly in Notepad when the add-in's dialog links to it."""
+    with open(path, encoding="utf-8") as f:
+        text = f.read().replace("\r\n", "\n")
+    return text.replace("\n", "\r\n").encode("utf-8")
+
+
+def build_bundle(addin_dir, manifest, version, out_dir, privacy_path):
     """Build the Autodesk App Store bundle zip:
         PcbIbomExport.bundle/
           PackageContents.xml
@@ -171,6 +183,8 @@ def build_bundle(addin_dir, manifest, version, out_dir):
         for full, rel in addin_files(addin_dir):
             z.write(full, f"{root}/Contents/{rel}")
             count += 1
+        z.writestr(f"{root}/Contents/PRIVACY.txt", privacy_text(privacy_path))
+        count += 1
     print(f"bundle:  {zip_path} ({count} files, {os.path.getsize(zip_path):,} bytes)")
 
 
@@ -200,6 +214,9 @@ def main():
     # 2. Required files, and the add-in's own code must at least compile.
     missing = [p for p in REQUIRED if not os.path.isfile(os.path.join(addin_dir, p))]
     install_dir = os.path.join(args.repo, "install")
+    privacy_path = os.path.join(args.repo, "PRIVACY.md")
+    if not os.path.isfile(privacy_path):
+        missing.append("../PRIVACY.md")
     missing += [f"../install/{n}" for n in INSTALL_FILES
                 if not os.path.isfile(os.path.join(install_dir, n))]
     if missing:
@@ -221,6 +238,8 @@ def main():
         for full, rel in addin_files(addin_dir):
             z.write(full, f"{ADDIN}/{rel}")
             count += 1
+        z.writestr(f"{ADDIN}/PRIVACY.txt", privacy_text(privacy_path))
+        count += 1
         for name in INSTALL_FILES:
             info = zipfile.ZipInfo.from_file(os.path.join(install_dir, name), name)
             info.compress_type = zipfile.ZIP_DEFLATED
@@ -236,7 +255,7 @@ def main():
     print(f"built:   {zip_path} ({count} files, {os.path.getsize(zip_path):,} bytes)")
 
     if args.bundle:
-        build_bundle(addin_dir, manifest, version, args.out)
+        build_bundle(addin_dir, manifest, version, args.out, privacy_path)
 
     gh_out = os.environ.get("GITHUB_OUTPUT")
     if gh_out:

@@ -363,9 +363,12 @@ INPUT_EXTRA_FIELDS = 'extraFields'
 INPUT_PRIVACY_NOTE = 'privacyNote'
 
 # Autodesk's App Store requires the privacy policy to be linked from inside
-# the add-in, not just from the store listing. It's shown as a small line
-# at the bottom of the options dialog.
+# the add-in, and its full text to ship inside the add-in too. The release
+# build copies PRIVACY.md into this folder as PRIVACY.txt. The options
+# dialog ends with a line linking to both: the online version, and the
+# included copy (opens in Notepad or your text editor, works offline).
 PRIVACY_URL = 'https://github.com/PreBurntToast/fusion-ibom-export/blob/main/PRIVACY.md'
+PRIVACY_FILE = 'PRIVACY.txt'
 
 
 class CommandExecutedHandler(adsk.core.CommandEventHandler):
@@ -461,12 +464,17 @@ class CommandCreatedHandler(adsk.core.CommandCreatedEventHandler):
             )
             # addTextBoxCommandInput(id, label, text, rows, readOnly) -- a
             # read-only line of text. Fusion displays simple HTML in it, so
-            # the link opens the privacy policy in your web browser.
-            inputs.addTextBoxCommandInput(
-                INPUT_PRIVACY_NOTE, '',
-                f'Collects no data. <a href="{PRIVACY_URL}">Privacy policy</a>',
-                1, True
-            )
+            # the links open in your web browser / text editor. The
+            # "included copy" link is only shown if PRIVACY.txt is actually
+            # there (it's added by the release build, so a plain git clone
+            # won't have it). pathlib is imported here, not at the top of
+            # the file, for the startup-time reason explained in section 1.
+            import pathlib
+            local_policy = pathlib.Path(__file__).resolve().parent / PRIVACY_FILE
+            note = f'Collects no data. <a href="{PRIVACY_URL}">Privacy policy</a>'
+            if local_policy.is_file():
+                note += f' (<a href="{local_policy.as_uri()}">included copy</a>)'
+            inputs.addTextBoxCommandInput(INPUT_PRIVACY_NOTE, '', note, 1, True)
 
             on_execute = CommandExecutedHandler()
             cmd.execute.add(on_execute)

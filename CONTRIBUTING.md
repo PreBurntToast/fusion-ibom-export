@@ -54,6 +54,9 @@ attached to GitHub releases.
   version's `ProductCode` is derived from the version number
   automatically.
 - **Keep the manifest's `"id"` unchanged** for the same reason.
+- **Privacy policy:** the App Store requires its full text inside the
+  add-in. The build copies the repo's `PRIVACY.md` into both zips as
+  `PRIVACY.txt`, so edit only `PRIVACY.md`.
 - **Startup time:** Autodesk requires add-ins to load in under 0.005
   seconds. Only `os` and `adsk.core` are imported at the top of
   `PcbIbomExport.py`; everything else is imported inside the function
