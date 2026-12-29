@@ -74,6 +74,9 @@ DISPLAY_NAME = "Interactive PCB BOM"
 BUNDLE_UPGRADE_CODE = "{09CE4283-75FB-411D-8A53-42D87C876037}"
 BUNDLE_PRODUCT_CODE_NAMESPACE = uuid.UUID("c4027391-1c87-496d-8bca-a12bcfba4e1a")
 BUNDLE_URL = "https://github.com/PreBurntToast/fusion-ibom-export"
+# Public support address shown on the App Store listing and in the package
+# (an iCloud Hide My Email alias that forwards to the maintainer).
+BUNDLE_SUPPORT_EMAIL = "tittles.pewter-1f@icloud.com"
 # Platforms declared in the App Store package. Windows only for now:
 # macOS is still being tested (see issue #3). Once it's confirmed, change
 # this to "win64|mac". (The add-in's own manifest already allows macOS,
@@ -96,7 +99,7 @@ PACKAGE_CONTENTS = '''<?xml version="1.0" encoding="utf-8"?>
 	<CompanyDetails Name="{author}"
 		Phone=" "
 		Url="{url}"
-		Email="" />
+		Email="{email}" />
 
 	<RuntimeRequirements OS="{os}" Platform="Fusion360" SeriesMin="" />
 
@@ -157,6 +160,7 @@ def build_bundle(addin_dir, manifest, version, out_dir):
         upgrade_code=BUNDLE_UPGRADE_CODE,
         addin=ADDIN,
         os=BUNDLE_OS,
+        email=BUNDLE_SUPPORT_EMAIL,
     )
     root = f"{BUNDLE_NAME}.bundle"
     zip_path = os.path.join(out_dir, f"{ADDIN}-v{version}-appstore.zip")

@@ -68,4 +68,5 @@ history.
 ## Contact
 
 Questions about this policy or the add-in:
-[open an issue on GitHub](https://github.com/PreBurntToast/fusion-ibom-export/issues).
+[open an issue on GitHub](https://github.com/PreBurntToast/fusion-ibom-export/issues),
+or email tittles.pewter-1f@icloud.com.
